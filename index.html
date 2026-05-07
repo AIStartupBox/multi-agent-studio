@@ -9,120 +9,163 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"]
-          },
+          fontFamily: { sans: ["Red Hat Display", "ui-sans-serif", "system-ui", "sans-serif"] },
           colors: {
+            app: "#f7fafc",
             ink: "#0f172a",
-            panel: "#f8fafc",
-            line: "#e2e8f0",
-            brand: "#4f46e5",
-            cyanx: "#0891b2"
-          },
-          boxShadow: {
-            soft: "0 18px 45px rgba(15, 23, 42, 0.10)"
+            muted: "#64748b",
+            line: "#e5e7eb",
+            primaryx: "#0074bd",
+            primarySoft: "#eef8ff",
+            tealx: "#0074bd"
           }
         }
       }
     };
   </script>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body class="bg-slate-100 text-slate-900">
-  <div class="min-h-screen lg:flex">
-    <aside id="sidebar" class="sidebar fixed inset-y-0 left-0 z-40 w-72 -translate-x-full border-r border-white/10 bg-slate-950 text-white transition-transform duration-300 lg:static lg:translate-x-0">
-      <div class="flex h-16 items-center gap-3 border-b border-white/10 px-5">
-        <div class="grid h-10 w-10 place-items-center rounded-lg bg-cyan-500 font-bold text-slate-950">MA</div>
-        <div>
-          <p class="text-sm font-semibold">Multi-Agent</p>
-          <p class="text-xs text-slate-400">Orchestrator Studio</p>
+<body class="bg-app text-ink">
+  <div id="shell" class="min-h-screen">
+    <header class="topbar">
+      <div class="flex items-center gap-3">
+        <button id="mobileMenuBtn" class="mobile-menu">Menu</button>
+        <div class="brand-mark">MA</div>
+        <div class="flex items-center gap-3">
+          <span class="text-sm font-extrabold text-slate-900">Multi-Agent Orchestrator Studio</span>
+          <span class="beta-pill">Beta</span>
         </div>
       </div>
-      <nav id="nav" class="space-y-1 p-3"></nav>
-      <div class="mx-4 mt-6 rounded-lg border border-cyan-300/20 bg-white/5 p-4">
-        <p class="text-xs font-semibold uppercase tracking-wide text-cyan-200">Current Workflow</p>
-        <p id="sidebarWorkflow" class="mt-2 text-sm font-semibold">Customer Support Agent Mesh</p>
-        <div class="mt-3 flex items-center gap-2 text-xs text-slate-300">
-          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-          Draft secure build
-        </div>
+      <div class="top-actions">
+        <button class="top-link">Shared with Me</button>
+        <button class="top-link" data-screen="marketplace">Marketplace</button>
+        <button class="moon-btn" title="Theme">Dark</button>
       </div>
-    </aside>
+    </header>
 
-    <div class="flex min-h-screen flex-1 flex-col lg:min-w-0">
-      <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur">
-        <div class="flex h-16 items-center justify-between px-4 sm:px-6">
-          <div class="flex items-center gap-3">
-            <button id="mobileMenuBtn" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-bold text-slate-600 lg:hidden" aria-label="Open navigation">Menu</button>
-            <div>
-              <div id="breadcrumb" class="text-xs font-medium text-slate-500">Studio / Dashboard</div>
-              <div id="stepIndicator" class="mt-1 hidden items-center gap-1 text-xs text-slate-400 sm:flex"></div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 sm:gap-3">
-            <button id="businessValueBtn" class="btn btn-secondary hidden sm:inline-flex">Business Value</button>
-            <span class="badge badge-green">Secure</span>
-            <span class="badge badge-amber">Governed</span>
-          </div>
+    <div class="app-frame">
+      <aside id="sidebar" class="side hidden">
+        <div class="workflow-label">
+          <p>WORKFLOW</p>
+          <button id="sidebarWorkflow" data-screen="overview">Demoworkflow</button>
         </div>
-      </header>
-
-      <main class="flex-1 p-4 sm:p-6">
-        <div id="app" class="mx-auto max-w-7xl"></div>
+        <nav id="nav" class="side-nav"></nav>
+      </aside>
+      <main id="main" class="main-pane">
+        <div id="app"></div>
       </main>
     </div>
   </div>
 
   <div id="workflowModal" class="modal hidden">
-    <div class="modal-panel max-w-2xl">
-      <div class="flex items-start justify-between gap-4 border-b border-slate-200 p-6">
-        <div>
-          <h2 class="text-xl font-semibold">Create Workflow</h2>
-          <p class="mt-1 text-sm text-slate-500">Start a governed multi-agent workflow for an enterprise team.</p>
-        </div>
-        <button class="icon-btn" data-close-modal aria-label="Close modal">x</button>
+    <form id="workflowForm" class="modal-card workflow-create">
+      <h2>Create Workflow</h2>
+      <label class="floating-field">
+        <span>Name *</span>
+        <input id="workflowName" required maxlength="255" placeholder="e.g., Customer Support Pipeline" />
+        <small>0/255</small>
+      </label>
+      <label class="floating-field">
+        <textarea id="workflowDescription" maxlength="2000" placeholder="Description"></textarea>
+        <small>0/2000</small>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="link-btn" data-close-modal>Cancel</button>
+        <button class="btn btn-disabled" id="createWorkflowSubmit">Create Workflow</button>
       </div>
-      <form id="workflowForm" class="grid gap-4 p-6 sm:grid-cols-2">
-        <label class="field sm:col-span-2">Workflow Name
-          <input id="workflowName" required value="Customer Escalation Agent Mesh" />
+    </form>
+  </div>
+
+  <div id="agentDrawer" class="drawer-layer hidden">
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <form id="agentForm" class="drawer">
+      <section class="drawer-section">
+        <h3>Basic Information</h3>
+        <label class="floating-field">
+          <span>Name *</span>
+          <input id="agentName" required placeholder="" />
         </label>
-        <label class="field sm:col-span-2">Workflow Description
-          <textarea id="workflowDescription" rows="3">Analyze high-priority customer escalations, collect context, run compliance checks, and recommend next action.</textarea>
+        <label class="floating-field">
+          <input id="agentDescription" placeholder="Description" />
         </label>
-        <label class="field">Business Unit
-          <input id="businessUnit" value="Customer Success" />
+      </section>
+      <section class="drawer-section">
+        <h3>LLM Configuration</h3>
+        <label class="floating-field"><input id="agentModel" placeholder="Model" /></label>
+        <p class="hint">Leave empty for environment default</p>
+        <label class="range-field">
+          <span>Temperature: <b id="agentTempValue">0.7</b></span>
+          <input id="agentTemp" type="range" min="0" max="1" step="0.1" value="0.7" />
         </label>
-        <label class="field">Owner Team
-          <input id="ownerTeam" value="AI Platform Team" />
+        <label class="floating-field">
+          <span>Max Tokens</span>
+          <input id="agentTokens" type="number" value="4096" />
         </label>
-        <label class="field sm:col-span-2">Environment
-          <select id="environment">
-            <option>Sandbox</option>
-            <option>Staging</option>
-            <option>Production</option>
-          </select>
-        </label>
-        <div class="flex justify-end gap-3 sm:col-span-2">
-          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
-          <button class="btn btn-primary">Create &amp; Continue</button>
+      </section>
+      <section class="drawer-section">
+        <button type="button" class="accordion-row">Schema Definitions (optional)<span>v</span></button>
+      </section>
+      <section class="drawer-section">
+        <div class="flex items-center justify-between">
+          <h3>System Prompt</h3>
+          <div class="segmented mini"><button type="button" class="active">Edit</button><button type="button">Preview</button></div>
         </div>
-      </form>
+        <textarea id="agentPrompt" class="prompt-box" placeholder="Write system instructions for this agent"></textarea>
+      </section>
+      <div class="drawer-actions">
+        <button type="button" class="link-btn" data-close-drawer>Cancel</button>
+        <button class="btn btn-disabled" id="createAgentSubmit">Create Agent</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toolDrawer" class="drawer-layer hidden">
+    <div class="drawer-backdrop" data-close-tool></div>
+    <form id="toolForm" class="drawer tool-drawer">
+      <section class="drawer-section">
+        <h3>Tool Type</h3>
+        <div class="tool-tabs" id="toolTypeTabs"></div>
+        <label class="floating-field"><input id="toolName" required placeholder="Name *" /></label>
+        <label class="floating-field"><textarea id="toolDescription" placeholder="Description"></textarea></label>
+        <label class="floating-field"><span>Timeout (seconds)</span><input id="toolTimeout" type="number" value="30" /></label>
+      </section>
+      <section class="drawer-section" id="toolDynamicFields"></section>
+      <div class="drawer-actions">
+        <button type="button" class="link-btn" data-close-tool>Cancel</button>
+        <button class="btn btn-disabled" id="createToolSubmit">Create Tool</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="nodeModal" class="modal hidden">
+    <div class="modal-card node-modal">
+      <h2>Add Node</h2>
+      <p class="text-sm text-slate-500">Choose the type of node to add to the graph.</p>
+      <div id="nodeChoices" class="mt-6 space-y-4"></div>
     </div>
   </div>
 
-  <div id="businessModal" class="modal hidden">
-    <div class="modal-panel max-w-5xl">
-      <div class="flex items-start justify-between gap-4 border-b border-slate-200 p-6">
-        <div>
-          <h2 class="text-2xl font-semibold">Business Value</h2>
-          <p class="mt-1 text-sm text-slate-500">Why this platform matters to CTOs, governance leaders, and investors.</p>
-        </div>
-        <button class="icon-btn" data-close-business aria-label="Close modal">x</button>
+  <button id="assistFab" class="assist-fab" type="button" aria-expanded="false" aria-controls="assistPanel">AI</button>
+  <section id="assistPanel" class="assist-panel hidden" aria-label="AI assistant chat">
+    <div class="assist-panel-header">
+      <div>
+        <h2>AI Assistant</h2>
+        <p>Ask about this workflow or test an invocation.</p>
       </div>
-      <div id="businessValueGrid" class="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+      <button id="closeAssistPanel" type="button" aria-label="Close AI assistant">x</button>
     </div>
-  </div>
-
+    <div id="assistMessages" class="assist-messages"></div>
+    <form id="assistForm" class="assist-composer">
+      <textarea id="assistInput" rows="2" placeholder="Ask AI about this workflow..."></textarea>
+      <button class="btn btn-primary" type="submit">Send</button>
+    </form>
+  </section>
   <div id="toast" class="toast hidden"></div>
   <script src="./script.js"></script>
 </body>

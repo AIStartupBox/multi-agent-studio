@@ -1,194 +1,132 @@
 const state = {
-  currentScreen: "dashboard",
-  selectedAgentId: "agent_planner",
-  activeToolTab: "MCP Servers",
-  selectedNodeId: "planner",
-  deployComplete: false,
-  runningTest: false,
-  activeCodeTab: "cURL",
-  workflow: {
-    name: "Customer Support Agent Mesh",
-    description: "Resolve complex customer issues with planning, research, compliance review, and response generation.",
-    businessUnit: "Customer Success",
-    ownerTeam: "AI Platform Team",
-    environment: "Sandbox"
-  },
-  agents: [
-    {
-      id: "agent_planner",
-      name: "Planner Agent",
-      description: "Breaks the business request into ordered execution steps.",
-      role: "Planner",
-      provider: "OpenAI",
-      model: "GPT-4.1",
-      temp: 0.3,
-      maxTokens: 1800,
-      topP: 0.9,
-      systemPrompt: "Create a concise plan, identify required tools, and route work to the right agent.",
-      inputSchema: '{\n  "request": "string",\n  "context": "object"\n}',
-      outputSchema: '{\n  "plan": "array",\n  "requiredAgents": "array"\n}',
-      memory: "Short-term",
-      approval: false,
-      retry: "1 Retry",
-      timeout: 45
-    },
-    {
-      id: "agent_research",
-      name: "Research Agent",
-      description: "Collects facts from approved internal and external tools.",
-      role: "Researcher",
-      provider: "Azure OpenAI",
-      model: "GPT-4o",
-      temp: 0.2,
-      maxTokens: 2400,
-      topP: 0.8,
-      systemPrompt: "Research using only approved sources and return cited findings.",
-      inputSchema: '{\n  "topic": "string",\n  "sources": "array"\n}',
-      outputSchema: '{\n  "findings": "array",\n  "citations": "array"\n}',
-      memory: "Vector Memory",
-      approval: false,
-      retry: "3 Retries",
-      timeout: 60
-    },
-    {
-      id: "agent_compliance",
-      name: "Compliance Agent",
-      description: "Checks output for privacy, policy, and responsible AI requirements.",
-      role: "Compliance Reviewer",
-      provider: "Anthropic",
-      model: "Claude Sonnet",
-      temp: 0.1,
-      maxTokens: 1600,
-      topP: 0.7,
-      systemPrompt: "Evaluate safety, PII, hallucination risk, and escalation policies.",
-      inputSchema: '{\n  "draft": "string",\n  "policyContext": "object"\n}',
-      outputSchema: '{\n  "approved": "boolean",\n  "risks": "array"\n}',
-      memory: "None",
-      approval: true,
-      retry: "1 Retry",
-      timeout: 50
-    },
-    {
-      id: "agent_writer",
-      name: "Response Writer Agent",
-      description: "Produces final business-ready recommendations and responses.",
-      role: "Response Writer",
-      provider: "OpenAI",
-      model: "GPT-4.1",
-      temp: 0.4,
-      maxTokens: 2200,
-      topP: 0.9,
-      systemPrompt: "Write concise, actionable recommendations in enterprise tone.",
-      inputSchema: '{\n  "approvedFindings": "array",\n  "audience": "string"\n}',
-      outputSchema: '{\n  "summary": "string",\n  "recommendedAction": "string",\n  "confidence": "number"\n}',
-      memory: "Short-term",
-      approval: false,
-      retry: "1 Retry",
-      timeout: 45
-    }
+  screen: "workflows",
+  workflowOpen: false,
+  workflowName: "Demoworkflow",
+  workflowId: "wf_f699acec",
+  agents: [],
+  tools: [],
+  graphNodes: [],
+  graphEdges: 0,
+  deploymentCreated: false,
+  activeMarketplaceTab: "Workflows",
+  activeToolType: "HTTP",
+  invokeMode: "form",
+  chatMessages: [
+    { role: "assistant", text: "Workflow is ready. Send a prompt to invoke the deployed agent mesh." }
   ],
-  tools: [
-    { name: "Web Search MCP", type: "HTTP MCP Server", description: "Searches approved external web sources with citations.", auth: "API Key", status: "Connected", review: "Approved", agents: 2, tab: "MCP Servers" },
-    { name: "Internal HR Policy MCP", type: "Custom MCP Server", description: "Queries internal HR policies and employee guidance.", auth: "OAuth2", status: "Connected", review: "Approved", agents: 1, tab: "MCP Servers" },
-    { name: "Finance Risk API Tool", type: "Custom Tool", description: "Scores financial exposure and operational risk.", auth: "Bearer Token", status: "Review", review: "Pending", agents: 1, tab: "Custom Tools" },
-    { name: "MongoDB Vector Search", type: "Vector Search", description: "Retrieves enterprise knowledge from vector indexes.", auth: "Secrets Manager", status: "Connected", review: "Approved", agents: 3, tab: "Vector Search" },
-    { name: "Salesforce Connector", type: "Enterprise Connector", description: "Reads customer account data and opportunity context.", auth: "OAuth2", status: "Connected", review: "Approved", agents: 2, tab: "Enterprise Connectors" },
-    { name: "Jira Ticket Creator", type: "Enterprise Connector", description: "Creates tickets when workflow output needs action.", auth: "OAuth2", status: "Connected", review: "Approved", agents: 1, tab: "Enterprise Connectors" },
-    { name: "PDF Knowledge Search", type: "Vector Search", description: "Finds answers in governed policy and training PDFs.", auth: "API Key", status: "Connected", review: "Approved", agents: 2, tab: "Vector Search" }
+  assistMessages: [
+    { role: "assistant", text: "Hi, I can help inspect this workflow, explain the graph, or draft a test prompt." }
   ],
-  governance: {
-    "Prompt Injection Detection": true,
-    "Jailbreak Detection": true,
-    "Bias Detection": true,
-    "Toxicity Detection": true,
-    "PII Redaction": true,
-    "Hallucination Check": true,
-    "Unsafe Tool Call Prevention": true,
-    "Audit Logs": true,
-    "Version History": true,
-    "Approval Workflow": true,
-    "Data Access Logs": true,
-    "Model Usage Logs": true,
-    "Exportable Compliance Report": false,
-    "Explainability Summary": true,
-    "Data Retention Policy": true,
-    "Sensitive Data Masking": true,
-    "Data Residency Rule": true,
-    "Source Attribution": true,
-    "Prompt and Response Traceability": true,
-    "Latency Monitoring": true,
-    "Token Usage Monitoring": true,
-    "Cost Monitoring": true,
-    "Drift Detection": false,
-    "Safety Breach Alerts": true,
-    "Failed Tool Call Alerts": true,
-    "Real-time Observability Dashboard": true,
-    "Human-in-the-loop Approval": true,
-    "Fairness Review": false,
-    "Responsible AI Checklist": true,
-    "Business Owner Sign-off": false,
-    "Legal Review": true,
-    "Security Review": true
-  },
-  testStepsDone: [],
-  logs: []
+  lastToast: ""
 };
 
-const screens = [
-  { id: "dashboard", label: "Dashboard", short: "01" },
-  { id: "agents", label: "Agent Builder", short: "02" },
-  { id: "tools", label: "Tool Registry", short: "03" },
-  { id: "graph", label: "Graph Builder", short: "04" },
-  { id: "governance", label: "Governance", short: "05" },
-  { id: "deploy", label: "Deploy", short: "06" },
-  { id: "test", label: "Test", short: "07" },
-  { id: "export", label: "Export API", short: "08" }
+const workflowCards = [
+  ["Invoice Exception Router", "Classifies billing anomalies, assigns owners, and drafts finance follow-up notes.", "wf_a81c42d9", "Updated 4 hours ago"],
+  ["Beta Partner Onboarding", "Builds launch checklists and tracks readiness signals for partner success teams.", "wf_b37e9104", "Updated 1 day ago"],
+  ["Incident Debrief Builder", "Turns timeline notes into root-cause summaries, action items, and owner lists.", "wf_c9207a6e", "Updated 2 days ago"],
+  ["Vendor Risk Intake", "Reviews supplier questionnaires and flags missing compliance evidence.", "wf_d14f83bb", "Updated 3 days ago"],
+  ["Content Calendar Planner", "Generates weekly campaign drafts, channel assignments, and approval reminders.", "wf_e62a9c10", "Updated 5 days ago"],
+  ["Support Escalation Coach", "Summarizes unresolved tickets and recommends next response paths for agents.", "wf_f05d72ac", "Updated 6 days ago"],
+  ["Research Digest Compiler", "Clusters saved articles into short briefs with citations and open questions.", "wf_g48b13ef", "Updated 8 days ago"],
+  ["Policy Change Monitor", "Compares draft policy updates and routes high-impact changes for review.", "wf_h79e40b2", "Updated 10 days ago"],
+  ["Release Notes Generator", "Collects merged work, groups user-facing changes, and drafts release highlights.", "wf_j26a58cd", "Updated 12 days ago"]
 ];
 
-const workflows = [
-  { name: "Customer Support Agent Mesh", description: "Routes escalations through research, policy review, and response drafting.", agents: 4, tools: 5, governance: "Ready", deployment: "Draft", updated: "Today, 9:42 AM" },
-  { name: "Sales Intelligence Orchestrator", description: "Enriches leads, researches accounts, and prepares sales briefs.", agents: 5, tools: 4, governance: "Secure", deployment: "Staging", updated: "Yesterday" },
-  { name: "Finance Risk Review Agent", description: "Reviews vendor and transaction risk before approval.", agents: 3, tools: 3, governance: "Review", deployment: "Sandbox", updated: "Apr 28, 2026" },
-  { name: "HR Policy Assistant", description: "Answers employee policy questions with governed HR knowledge.", agents: 2, tools: 2, governance: "Ready", deployment: "Production", updated: "Apr 21, 2026" }
+const navItems = [
+  ["overview", "Overview", "grid"],
+  ["agents", "Agents", "bot"],
+  ["tools", "Tools", "tool"],
+  ["graph", "Graph Builder", "flow"],
+  ["governance", "Governance", "check"],
+  ["deployments", "Deployments", "rocket"],
+  ["test", "Invoke / Test", "play"],
+  ["history", "History", "clock"],
+  ["schedule", "Schedule", "cal"]
 ];
 
-const businessValues = [
-  "70% faster agent workflow development",
-  "Common orchestration framework across teams",
-  "Lower governance and compliance risk",
-  "Reusable tools and agents",
-  "Reduced duplicated AI engineering effort",
-  "Faster enterprise AI adoption",
-  "API-first deployment for product integration"
+const marketplace = {
+  Agents: [["Research Assistant", "Reusable research agent", "1 model", "ag_market_01"]],
+  Tools: [["HTTP Search Tool", "Call external APIs from an agent", "HTTP", "tool_market_01"]],
+  Workflows: [
+    ["Contract Review Sprint", "Extracts obligations and routes legal questions to the right reviewer.", "2 agents", "4 nodes", "wf_m12c4a88"],
+    ["Hiring Loop Organizer", "Coordinates candidate summaries, interviewer notes, and decision packets.", "3 agents", "5 nodes", "wf_n75d0f31"],
+    ["Launch Readiness Radar", "Checks milestones, risks, and stakeholder updates before release week.", "4 agents", "6 nodes", "wf_p94e8b26"]
+  ]
+};
+
+const nodeTypes = [
+  ["Agent Node", "Invoke an AI agent with configurable input/output modes", "bot"],
+  ["Python Transform", "Run a Python script to transform, filter, or enrich data between nodes", "code"],
+  ["Branch Node", "Conditionally route execution to different downstream nodes based on data", "branch"],
+  ["HTTP Request", "Make an HTTP request to any URL with configurable method, headers, body, and query params", "HTTP"],
+  ["Loop", "Repeat a group of nodes, iterate over an array, or run until a condition is met", "loop"],
+  ["Workflow", "Execute another deployed workflow as a sub-workflow within this graph", "flow"]
 ];
 
-const graphNodes = [
-  { id: "start", label: "Start", type: "Start", className: "node-terminal", x: 34, y: 200 },
-  { id: "planner", label: "Planner Agent", type: "Agent", className: "node-agent", x: 185, y: 200 },
-  { id: "research", label: "Research Agent", type: "Agent", className: "node-agent", x: 345, y: 120 },
-  { id: "web", label: "Web Search MCP", type: "Tool", className: "node-tool", x: 510, y: 120 },
-  { id: "compliance", label: "Compliance Agent", type: "Agent", className: "node-agent", x: 670, y: 200 },
-  { id: "approval", label: "Human Approval", type: "Human Approval", className: "node-human", x: 670, y: 350 },
-  { id: "writer", label: "Response Writer", type: "Agent", className: "node-agent", x: 830, y: 200 },
-  { id: "end", label: "End", type: "End", className: "node-terminal", x: 990, y: 200 }
+const executionHistory = [
+  ["Completed", "Manual", "Draft onboarding checklist for the beta partner rollout and flag missing owner assignments", "Today", "18.6s"],
+  ["Failed", "Schedule", "Sync nightly invoice exceptions, enrich them with account notes, and notify finance operations", "Yesterday", "3.9s"]
 ];
 
-const graphEdges = [
-  ["start", "planner"],
-  ["planner", "research"],
-  ["research", "web"],
-  ["web", "compliance"],
-  ["compliance", "writer"],
-  ["compliance", "approval"],
-  ["approval", "writer"],
-  ["writer", "end"]
+const historyDetails = [
+  {
+    started: "5/7/2026, 9:18:12 AM",
+    ended: "5/7/2026, 9:18:31 AM",
+    deployment: "dep_onboarding_7f2a",
+    title: "Partner Rollout Brief",
+    summary: "The workflow created a concise onboarding checklist, grouped open work by owner, and highlighted three follow-up items for partner success.",
+    sections: [
+      ["Generated Assets", "Checklist, launch notes, owner matrix"],
+      ["Next Action", "Confirm legal review owner before sending the beta kickoff packet"]
+    ],
+    trace: [["input_router", "1 tool", "1.1s"], ["checklist_writer", "2 tools", "9.4s"], ["governance_review", "", "2.8s"]]
+  },
+  {
+    started: "5/6/2026, 11:30:00 PM",
+    ended: "5/6/2026, 11:30:04 PM",
+    deployment: "dep_finance_sync_31c9",
+    title: "Invoice Exception Sync",
+    summary: "The scheduled run stopped after the account notes connector timed out. No downstream notifications were sent.",
+    sections: [
+      ["Failure Point", "Account enrichment timed out after 3 retries"],
+      ["Recommended Fix", "Validate connector credentials and rerun the schedule"]
+    ],
+    trace: [["invoice_loader", "1 tool", "824ms"], ["account_enrichment", "1 tool", "3.1s"], ["notification_gate", "", "skipped"]]
+  }
 ];
 
 const $ = (selector) => document.querySelector(selector);
 const app = $("#app");
 
+function icon(kind) {
+  const map = {
+    grid: "fa-table-cells-large",
+    bot: "fa-robot",
+    tool: "fa-screwdriver-wrench",
+    flow: "fa-diagram-project",
+    check: "fa-shield-halved",
+    rocket: "fa-rocket",
+    play: "fa-play",
+    clock: "fa-clock-rotate-left",
+    cal: "fa-calendar-days",
+    code: "fa-code",
+    branch: "fa-code-branch",
+    loop: "fa-arrows-rotate",
+    HTTP: "fa-globe",
+    trash: "fa-trash",
+    save: "fa-floppy-disk",
+    undo: "fa-rotate-left",
+    redo: "fa-rotate-right",
+    eye: "fa-eye",
+    retry: "fa-rotate",
+    delete: "fa-trash-can",
+    close: "fa-xmark"
+  };
+  return `<i class="fa-solid ${map[kind] || "fa-circle"}" aria-hidden="true"></i>`;
+}
+
 function escapeHtml(value) {
-  return String(value)
+  return String(value ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -196,997 +134,900 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+function badge(label, type = "green") {
+  const cls = type === "draft" ? "badge-draft" : type === "accent" ? "badge-accent" : type === "blue" ? "badge-blue" : type === "gray" ? "badge-gray" : "badge-green";
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
 function toast(message) {
+  state.lastToast = message;
   const el = $("#toast");
   el.textContent = message;
   el.classList.remove("hidden");
-  setTimeout(() => el.classList.add("hidden"), 2600);
+  setTimeout(() => el.classList.add("hidden"), 2800);
 }
 
-function badge(label) {
-  const map = {
-    Ready: "badge-green",
-    Secure: "badge-green",
-    Deployed: "badge-green",
-    Production: "badge-green",
-    Connected: "badge-green",
-    Approved: "badge-green",
-    Live: "badge-green",
-    Draft: "badge-blue",
-    Sandbox: "badge-blue",
-    Staging: "badge-indigo",
-    Review: "badge-amber",
-    Pending: "badge-amber",
-    Warning: "badge-amber",
-    Risk: "badge-red"
-  };
-  return `<span class="badge ${map[label] || "badge-blue"}">${label}</span>`;
+function renderAssistMessages() {
+  const messages = $("#assistMessages");
+  if (!messages) return;
+  messages.innerHTML = state.assistMessages.map((message) => `
+    <div class="assist-message ${message.role}">
+      ${escapeHtml(message.text)}
+    </div>
+  `).join("");
+  messages.scrollTop = messages.scrollHeight;
 }
 
-function metric(label, value, detail) {
+function toggleAssistPanel(forceOpen) {
+  const panel = $("#assistPanel");
+  const button = $("#assistFab");
+  const isOpen = !panel.classList.contains("hidden");
+  const shouldOpen = forceOpen ?? !isOpen;
+  panel.classList.toggle("hidden", !shouldOpen);
+  button.setAttribute("aria-expanded", String(shouldOpen));
+  if (shouldOpen) {
+    renderAssistMessages();
+    setTimeout(() => $("#assistInput")?.focus(), 0);
+  }
+}
+
+function sendAssistMessage() {
+  const input = $("#assistInput");
+  const text = input?.value.trim();
+  if (!text) return;
+  state.assistMessages.push({ role: "user", text });
+  state.assistMessages.push({
+    role: "assistant",
+    text: `I can help with "${text}". This demo keeps responses local, so I would route this to the active workflow context and show trace details here.`
+  });
+  input.value = "";
+  renderAssistMessages();
+}
+
+function setScreen(screen) {
+  state.screen = screen;
+  state.workflowOpen = !["workflows", "marketplace"].includes(screen);
+  $("#sidebar").classList.toggle("hidden", !state.workflowOpen);
+  $("#main").classList.toggle("with-sidebar", state.workflowOpen);
+  $("#sidebar").classList.remove("open");
+  render();
+}
+
+function renderNav() {
+  $("#sidebarWorkflow").textContent = state.workflowName;
+  $("#nav").innerHTML = navItems.map(([id, label, kind]) => `
+    <button class="nav-item ${state.screen === id ? "active" : ""}" data-screen="${id}">
+      <span class="nav-icon">${icon(kind)}</span>
+      <span>${label}</span>
+    </button>
+  `).join("");
+}
+
+function backRow() {
   return `
-    <div class="metric-card p-5">
-      <p class="text-sm font-bold text-slate-500">${label}</p>
-      <p class="mt-2 text-3xl font-extrabold text-slate-950">${value}</p>
-      <p class="mt-2 text-xs font-semibold text-slate-500">${detail}</p>
+    <div class="back-row">
+      <button data-screen="workflows" aria-label="Back">&lt;</button>
+      <span>${state.workflowName}</span>
+      <button class="ml-auto text-gray-500" aria-label="layout">${icon("grid")}</button>
     </div>
   `;
 }
 
-function pageHeader(title, subtitle, action = "") {
+function pageScaffold(title, subtitle, actions = "", body = "") {
   return `
-    <section class="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-soft sm:flex-row sm:items-center">
-      <div>
-        <h1 class="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">${title}</h1>
-        <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">${subtitle}</p>
+    ${backRow()}
+    <section class="workspace-page">
+      <div class="mb-8 flex items-start justify-between gap-6">
+        <div>
+          <h1>${title}</h1>
+          <p class="subtitle">${subtitle}</p>
+        </div>
+        <div class="flex flex-wrap gap-3">${actions}</div>
       </div>
-      <div class="flex flex-wrap gap-2">${action}</div>
+      ${body}
     </section>
   `;
 }
 
-function renderNav() {
-  $("#nav").innerHTML = screens.map((screen) => `
-    <button class="nav-item ${state.currentScreen === screen.id ? "active" : ""}" data-screen="${screen.id}">
-      <span class="nav-mark">${screen.short}</span>
-      <span class="text-sm font-semibold">${screen.label}</span>
-    </button>
-  `).join("");
-  $("#breadcrumb").textContent = `Studio / ${screens.find((s) => s.id === state.currentScreen).label}`;
-  $("#sidebarWorkflow").textContent = state.workflow.name;
-  $("#stepIndicator").innerHTML = screens.map((screen) => {
-    const active = state.currentScreen === screen.id;
-    return `<span class="${active ? "text-indigo-700 font-bold" : ""}">${screen.short}</span><span class="last:hidden">/</span>`;
-  }).join("");
+function renderWorkflows() {
+  app.innerHTML = `
+    <section class="library-page">
+      <div class="mb-12 flex flex-col gap-8">
+        <div>
+          <h1>Workflows</h1>
+          <p class="subtitle">Create and manage multi-agent orchestration workflows</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-6">
+          <div class="space-y-5">
+            <div class="tabs">
+              <button class="tab active">All Workflows</button>
+              <button class="tab">Scheduled</button>
+            </div>
+            <label class="search-box"><span>Q</span><input placeholder="Search workflows..." /></label>
+          </div>
+          <button class="btn btn-primary" id="createWorkflowBtn">+ Create Workflow</button>
+        </div>
+      </div>
+      <div class="workflow-grid">
+        ${workflowCards.map(([name, description, id, updated]) => workflowCard(name, description, id, updated)).join("")}
+      </div>
+    </section>
+  `;
 }
 
-function renderDashboard() {
-  app.innerHTML = `
-    <div class="page-shell">
-      ${pageHeader(
-        "Multi-Agent Orchestrator Studio",
-        "Build, govern, test, and deploy enterprise AI agent workflows without code.",
-        `<button class="btn btn-primary" id="createWorkflowBtn">Create Workflow</button>`
-      )}
-      <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        ${metric("Total Workflows", "24", "8 in active governance review")}
-        ${metric("Active Agents", "118", "42 reusable across teams")}
-        ${metric("Connected Tools", "36", "MCP, vector, APIs, connectors")}
-        ${metric("Governance Policies", "31", "Mapped to enterprise controls")}
+function workflowCard(name, description, id, updated) {
+  return `
+    <article class="card workflow-card">
+      <div class="flex items-start justify-between gap-4">
+        <h2>${escapeHtml(name)}</h2>
+        <div class="flex items-center gap-3">${badge("Deployed")}<button class="text-xl text-slate-500">:</button></div>
       </div>
-      <div class="grid gap-4 xl:grid-cols-2">
-        ${workflows.map((workflow) => `
-          <article class="card p-5">
-            <div class="flex flex-col justify-between gap-4 sm:flex-row">
-              <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="text-lg font-bold text-slate-950">${workflow.name}</h2>
-                  ${badge(workflow.governance)}
-                  ${badge(workflow.deployment)}
-                </div>
-                <p class="mt-2 text-sm leading-6 text-slate-600">${workflow.description}</p>
-              </div>
-              <button class="btn btn-secondary open-workflow" data-name="${workflow.name}">Open</button>
-            </div>
-            <div class="mt-5 grid gap-3 text-sm sm:grid-cols-4">
-              <div><p class="font-bold text-slate-950">${workflow.agents}</p><p class="text-slate-500">Agents</p></div>
-              <div><p class="font-bold text-slate-950">${workflow.tools}</p><p class="text-slate-500">Tools</p></div>
-              <div><p class="font-bold text-slate-950">${workflow.governance}</p><p class="text-slate-500">Governance</p></div>
-              <div><p class="font-bold text-slate-950">${workflow.updated}</p><p class="text-slate-500">Updated</p></div>
-            </div>
-          </article>
-        `).join("")}
+      <p class="subtitle line-clamp-2">${escapeHtml(description)}</p>
+      <p class="workflow-id">${id} <span class="text-slate-400">copy</span></p>
+      <div class="mt-auto flex items-center justify-between">
+        <span class="text-sm text-slate-600">${updated}</span>
+        <button class="open-builder" data-open-workflow="${escapeHtml(name)}">Open Builder &gt;</button>
       </div>
-    </div>
+    </article>
+  `;
+}
+
+function renderOverview() {
+  app.innerHTML = pageScaffold(
+    "",
+    "",
+    "",
+    `
+      <div class="mb-8">
+        <div class="flex items-center gap-4">
+          <h1>${state.workflowName}</h1>
+          ${badge("Draft", "draft")}
+        </div>
+        <p class="mt-4 text-sm text-slate-600">${state.workflowId}</p>
+      </div>
+      <div class="mb-9 flex flex-wrap gap-4">
+        ${metric("Agents", state.agents.length, "bot")}
+        ${metric("Nodes", graphNodeCount(), "flow")}
+        ${metric("Edges", state.graphEdges, "flow")}
+        ${metric("Deployments", state.deploymentCreated ? 1 : 0, "rocket")}
+      </div>
+      <h2 class="mb-5">Quick Actions</h2>
+      <div class="flex max-w-4xl flex-wrap gap-3">
+        <button class="btn btn-primary" id="openAgentDrawer">+ Add Agent</button>
+        <button class="btn btn-outline" data-screen="graph">${icon("flow")} Graph Builder</button>
+        <button class="btn btn-outline" data-screen="governance">${icon("check")} Governance</button>
+        <button class="btn btn-outline" data-screen="deployments">${icon("rocket")} Deploy</button>
+        <button class="btn btn-outline" data-screen="test">${icon("play")} Test Invoke</button>
+        <button class="btn btn-outline" id="publishMarketplace">Marketplace</button>
+        <button class="btn btn-outline" id="shareWorkflow">Share Workflow</button>
+        <button class="btn btn-outline" id="cloneWorkflow">Clone Workflow</button>
+        <button class="btn btn-danger" id="deleteWorkflow">Delete Workflow</button>
+      </div>
+    `
+  );
+}
+
+function metric(label, value, kind) {
+  return `
+    <article class="card metric-card">
+      <div class="metric-label"><span class="tiny-icon">${icon(kind)}</span>${label}</div>
+      <div class="value">${value}</div>
+    </article>
   `;
 }
 
 function renderAgents() {
-  const selected = state.agents.find((agent) => agent.id === state.selectedAgentId) || state.agents[0];
+  const body = state.agents.length ? `
+    <div class="flex flex-wrap gap-5">
+      ${state.agents.map((agent) => `
+        <article class="card agent-card">
+          <div class="flex items-start gap-4">
+            <div class="agent-avatar">${icon("bot")}</div>
+            <div>
+              <h2>${escapeHtml(agent.name)}</h2>
+              <div class="mt-5">${badge(`Temp: ${agent.temp}`, "gray")}</div>
+              <p class="mt-3 text-xs text-slate-600">${agent.id}</p>
+            </div>
+          </div>
+        </article>
+      `).join("")}
+    </div>
+  ` : `
+    <div class="empty-state">
+      <div>
+        <div class="empty-icon">${icon("bot")}</div>
+        <h2 class="mt-6">No agents yet</h2>
+        <p class="mx-auto mt-3 max-w-sm text-slate-600">Create your first agent to start building your workflow. Agents are the AI-powered steps in your orchestration pipeline.</p>
+        <button class="btn btn-primary mt-7" id="openAgentDrawerEmpty">Create Agent</button>
+      </div>
+    </div>
+  `;
+  app.innerHTML = pageScaffold(
+    "Agents",
+    "Define the AI agents that power your workflow",
+    `<button class="btn btn-primary" id="openAgentDrawer">+ Create Agent</button>`,
+    body
+  );
+}
+
+function renderTools() {
+  const agent = state.agents[0]?.name || "demo_agent";
+  const body = `
+    <article class="card tool-agent-card">
+      <div class="flex items-start justify-between gap-6">
+        <div class="flex items-center gap-3">
+          <span class="tiny-icon">${icon("bot")}</span>
+          <h2>${escapeHtml(agent)}</h2>
+          ${badge(`${state.tools.length} tools`, "gray")}
+        </div>
+        <button class="top-link" id="openToolDrawer">+ Add Tool</button>
+      </div>
+      ${state.tools.length ? `
+        <div class="mt-7 grid gap-3">
+          ${state.tools.map((tool) => `
+            <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+              <div><b>${escapeHtml(tool.name)}</b><p class="text-sm text-slate-500">${tool.type} request tool</p></div>
+              ${badge("Ready")}
+            </div>
+          `).join("")}
+        </div>
+      ` : `
+        <p class="mt-12 text-center text-slate-600">No tools yet. Add a tool to give this agent external capabilities.</p>
+      `}
+    </article>
+  `;
+  app.innerHTML = pageScaffold("Tools", "External capabilities attached to agents - grouped by agent", "", body);
+}
+
+function graphNodeCount() {
+  return state.graphNodes.length ? state.graphNodes.length : 0;
+}
+
+function renderGraph() {
   app.innerHTML = `
-    <div class="page-shell">
-      ${pageHeader(
-        "Agent Builder",
-        "Create specialized agents with model settings, prompts, schemas, and runtime behavior.",
-        `<button class="btn btn-primary" id="addAgentBtn">Add Agent</button>`
-      )}
-      <div class="grid gap-6 xl:grid-cols-[1fr_340px]">
-        <div class="space-y-4">
-          ${state.agents.map((agent) => agentCard(agent)).join("")}
+    ${backRow()}
+    <section>
+      <div class="graph-toolbar">
+        <button class="tool-btn primary" id="openNodeModal">${icon("flow")} Add Node</button>
+        <button class="tool-btn ${state.graphNodes.length ? "" : "disabled"}" id="addEdgeBtn">${icon("branch")} Add Edge</button>
+        <button class="tool-btn success" id="validateGraph">${icon("check")} Validate</button>
+        <button class="tool-btn ghost" aria-label="Undo">${icon("undo")}</button>
+        <button class="tool-btn ghost" aria-label="Redo">${icon("redo")}</button>
+        <button class="tool-btn primary" id="saveGraph">${icon("save")} Save</button>
+        <button class="tool-btn warning">Discard</button>
+        <span class="graph-counts">${badge(`${graphNodeCount()} node`, "gray")}</span>
+        <span>${badge(`${state.graphEdges} edges`, "gray")}</span>
+        <button class="tool-btn danger ml-auto" aria-label="Delete graph">${icon("trash")}</button>
+      </div>
+      <div class="graph-shell">
+        <div class="graph-canvas">
+          ${state.graphNodes.length ? renderFilledGraph() : renderEmptyGraph()}
         </div>
-        <aside class="card h-fit p-5 xl:sticky xl:top-24">
-          <div class="flex items-center justify-between gap-3">
-            <h2 class="text-lg font-bold">Selected Agent Summary</h2>
-            ${badge("Ready")}
-          </div>
-          <p class="mt-3 text-sm leading-6 text-slate-600">${selected.description}</p>
-          <div class="mt-5 space-y-3 text-sm">
-            ${summaryRow({ label: "Model Configuration", value: `${selected.provider} / ${selected.model}` })}
-            ${summaryRow({ label: "Temperature", value: String(selected.temp) })}
-            ${summaryRow({ label: "Memory", value: selected.memory })}
-            ${summaryRow({ label: "Prompt Health Score", value: "92 / 100" })}
-            ${summaryRow({ label: "Schema Validation Status", value: "Valid JSON schema" })}
-            ${summaryRow({ label: "Human Approval", value: selected.approval ? "Required" : "Not required" })}
-          </div>
-          <div class="mt-6 grid gap-3">
-            <button class="btn btn-secondary" id="saveAgentsBtn">Save Agents</button>
-            <button class="btn btn-primary" data-screen="tools">Continue to Tools</button>
-          </div>
-        </aside>
+        ${renderInspector()}
+      </div>
+    </section>
+  `;
+}
+
+function renderEmptyGraph() {
+  return `
+    <div class="graph-empty">
+      <div>
+        <div class="empty-icon">${icon("flow")}</div>
+        <h2 class="mt-4">Empty Graph</h2>
+        <p class="mx-auto mt-4 max-w-sm">Add agent nodes and connect them to build your workflow execution graph. Nodes execute top to bottom.</p>
       </div>
     </div>
   `;
 }
 
-function summaryRow({ label, value }) {
+function renderFilledGraph() {
+  const withEdges = state.graphEdges > 0;
   return `
-    <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
-      <p class="text-xs font-bold uppercase text-slate-500">${label}</p>
-      <p class="mt-1 font-semibold text-slate-950">${value}</p>
+    <div class="graph-flow">
+      ${withEdges ? `<div class="start-node">${icon("play")} <span>Start</span></div><div class="flow-connector"></div>` : ""}
+      <div class="graph-node">
+        <span class="pin top"></span><span class="pin bottom"></span>
+        <div class="flex items-center gap-3"><span class="tiny-icon">${icon("bot")}</span><h2>${escapeHtml(state.agents[0]?.name || "demo_agent")}</h2></div>
+        <div class="mt-3 flex flex-wrap gap-2">${badge(state.agents[0]?.name || "demo_agent", "gray")} ${badge("agent", "accent")}</div>
+      </div>
+      ${withEdges ? `<div class="flow-connector"></div><div class="end-node">End</div>` : ""}
     </div>
+    <div class="zoom-controls"><button>+</button><button>-</button><button>${icon("grid")}</button><button>${icon("flow")}</button></div>
+    <div class="mini-map"><div class="mx-auto mt-12 h-5 w-14 bg-slate-200"></div><div class="mx-auto mt-6 h-4 w-28 bg-slate-200"></div></div>
   `;
 }
 
-function agentCard(agent) {
-  const providers = ["OpenAI", "Azure OpenAI", "Anthropic", "Gemini", "Groq", "Internal Model"];
-  const models = ["GPT-4.1", "GPT-4o", "Claude Sonnet", "Gemini Pro", "Llama 3.3"];
-  const memories = ["None", "Short-term", "Long-term", "Vector Memory"];
-  const retries = ["None", "1 Retry", "3 Retries"];
-  return `
-    <article class="card p-5 ${state.selectedAgentId === agent.id ? "ring-2 ring-indigo-300" : ""}" data-agent="${agent.id}">
-      <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h2 class="text-lg font-bold">${agent.name}</h2>
-          <p class="mt-1 text-sm text-slate-500">${agent.role}</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button class="btn btn-secondary select-agent" data-id="${agent.id}">Edit</button>
-          <button class="btn btn-secondary duplicate-agent" data-id="${agent.id}">Duplicate</button>
-          <button class="btn btn-danger delete-agent" data-id="${agent.id}">Delete</button>
-        </div>
-      </div>
-      <div class="mt-5 grid gap-4 lg:grid-cols-2">
-        <label class="field">Agent Name<input data-update-agent="${agent.id}" data-field="name" value="${escapeHtml(agent.name)}" /></label>
-        <label class="field">Agent Role<input data-update-agent="${agent.id}" data-field="role" value="${escapeHtml(agent.role)}" /></label>
-        <label class="field lg:col-span-2">Description<textarea rows="2" data-update-agent="${agent.id}" data-field="description">${escapeHtml(agent.description)}</textarea></label>
-        <label class="field">LLM Provider<select data-update-agent="${agent.id}" data-field="provider">${providers.map((item) => `<option ${item === agent.provider ? "selected" : ""}>${item}</option>`).join("")}</select></label>
-        <label class="field">LLM Model<select data-update-agent="${agent.id}" data-field="model">${models.map((item) => `<option ${item === agent.model ? "selected" : ""}>${item}</option>`).join("")}</select></label>
-        <label class="field">Temperature<input type="range" min="0" max="1" step="0.1" data-update-agent="${agent.id}" data-field="temp" value="${agent.temp}" /></label>
-        <label class="field">Max Tokens<input type="number" data-update-agent="${agent.id}" data-field="maxTokens" value="${agent.maxTokens}" /></label>
-        <label class="field">Top P<input type="number" step="0.1" min="0" max="1" data-update-agent="${agent.id}" data-field="topP" value="${agent.topP}" /></label>
-        <label class="field">Memory Type<select data-update-agent="${agent.id}" data-field="memory">${memories.map((item) => `<option ${item === agent.memory ? "selected" : ""}>${item}</option>`).join("")}</select></label>
-        <label class="field lg:col-span-2">System Prompt<textarea rows="3" data-update-agent="${agent.id}" data-field="systemPrompt">${escapeHtml(agent.systemPrompt)}</textarea></label>
-        <label class="field">Input Schema JSON<textarea rows="5" data-update-agent="${agent.id}" data-field="inputSchema">${escapeHtml(agent.inputSchema)}</textarea></label>
-        <label class="field">Output Schema JSON<textarea rows="5" data-update-agent="${agent.id}" data-field="outputSchema">${escapeHtml(agent.outputSchema)}</textarea></label>
-        <label class="field">Retry Policy<select data-update-agent="${agent.id}" data-field="retry">${retries.map((item) => `<option ${item === agent.retry ? "selected" : ""}>${item}</option>`).join("")}</select></label>
-        <label class="field">Timeout in Seconds<input type="number" data-update-agent="${agent.id}" data-field="timeout" value="${agent.timeout}" /></label>
-        <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-3 lg:col-span-2">
+function renderInspector() {
+  if (!state.graphNodes.length) {
+    return `
+      <aside class="inspector">
+        <div class="inspector-header"><span>Inspector</span><button>x</button></div>
+        <div class="inspector-body grid min-h-80 place-items-center text-center text-slate-500">
           <div>
-            <p class="text-sm font-bold text-slate-700">Human Approval Required</p>
-            <p class="text-xs text-slate-500">Route high-risk outputs to manual review.</p>
+            <div class="empty-icon text-4xl">${icon("flow")}</div>
+            <p class="mt-6">Click a node or edge on the canvas to inspect it.</p>
+            <p class="mt-5 text-sm text-slate-400">Select a node to edit its execution settings.</p>
           </div>
-          <button class="toggle ${agent.approval ? "on" : ""}" data-toggle-agent="${agent.id}" aria-label="Toggle human approval"></button>
+        </div>
+      </aside>
+    `;
+  }
+  const agent = state.agents[0] || { name: "demo_agent", id: "ag_8b43184c" };
+  return `
+    <aside class="inspector">
+      <div class="inspector-header"><span>Node Settings</span><button>x</button></div>
+      <div class="inspector-body">
+        <div class="mb-5 flex items-center gap-3"><span class="tiny-icon">${icon("bot")}</span><h2>${escapeHtml(agent.name)}</h2></div>
+        <div class="mb-5 flex gap-2">${badge(agent.name, "gray")} ${badge("agent", "accent")} ${state.graphEdges ? badge("1 in", "gray") + badge("1 out", "accent") : ""}</div>
+        <hr class="mb-5">
+        <h3 class="mb-4 text-sm font-black text-slate-500">SETTINGS</h3>
+        ${selectLike("Display Name", agent.name)}
+        ${selectLike("Input Mode", "Workflow Input Only")}
+        ${selectLike("Output Mode", "Namespaced State")}
+        ${selectLike("Execution Mode", "Auto (parallel)")}
+        <hr class="my-5">
+        <h3 class="mb-4 text-sm font-black text-slate-500">IDENTIFIERS</h3>
+        <p class="text-sm text-slate-500">Agent ID</p><p class="mb-5 text-sm">${agent.id}</p>
+        <p class="text-sm text-slate-500">Node ID</p><p class="text-sm">temp_86e75c65-cdef-4aa6-8d5a-fec61a4006cf</p>
+      </div>
+    </aside>
+  `;
+}
+
+function selectLike(label, value) {
+  return `
+    <label class="floating-field">
+      <span>${label}</span>
+      <input value="${escapeHtml(value)}" readonly />
+    </label>
+  `;
+}
+
+function renderGovernance() {
+  app.innerHTML = pageScaffold(
+    "Governance",
+    "Validate the execution graph before deploying",
+    "",
+    `
+      <button class="btn btn-primary" id="runGovernance">${icon("play")} Run Governance Rules</button>
+      <div id="governanceResult" class="mt-8 hidden max-w-3xl card p-6">
+        <h2>Validation Results</h2>
+        <div class="mt-4 grid gap-3">
+          ${["Start node exists", "End node exists", "Agent node configured", "No disconnected nodes", "Deployment readiness check"].map((item) => `
+            <div class="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3"><span>${item}</span>${badge("Passed")}</div>
+          `).join("")}
+        </div>
+      </div>
+    `
+  );
+}
+
+function renderDeployments() {
+  app.innerHTML = pageScaffold(
+    "Deployments",
+    "Deploy snapshots of this workflow to make it invocable",
+    `<button class="btn btn-primary" id="deployNow">${icon("rocket")} Deploy Now</button>`,
+    state.deploymentCreated ? `
+      <article class="card deployment-row">
+        <div class="flex items-center gap-5">
+          <div class="rounded-lg bg-primaryx px-5 py-3 font-black text-white">v1</div>
+          <div><h2>Deployment dep_45be...</h2><p class="subtitle">in less than a minute</p></div>
+        </div>
+        ${badge("Active")}
+      </article>
+    ` : `<div class="empty-state"><div><div class="empty-icon">${icon("rocket")}</div><h2>No deployments yet</h2><p class="mt-3">Deploy a snapshot to make this workflow invocable.</p></div></div>`
+  );
+}
+
+function renderTest() {
+  const actions = `
+    <div class="segmented">
+      <button class="${state.invokeMode === "form" ? "active" : ""}" data-invoke-mode="form">Form</button>
+      <button class="${state.invokeMode === "chat" ? "active" : ""}" data-invoke-mode="chat">Conversation</button>
+    </div>
+  `;
+  app.innerHTML = pageScaffold(
+    "Test & Invoke",
+    "Send a test input to the deployed workflow and inspect the execution trace",
+    actions,
+    state.invokeMode === "chat" ? renderChatInvoke() : `
+      <article class="card invoke-card">
+        <label class="floating-field mb-2">
+          <span>User Input</span>
+          <textarea id="invokeInput" class="invoke-input" placeholder="Type a message to send to the workflow..."></textarea>
+        </label>
+        <p class="mb-5 ml-4 text-sm text-slate-600">Ctrl+Enter to send</p>
+        <button class="accordion-row mb-5" type="button">Product Headers (optional)<span>v</span></button>
+        <div class="flex justify-end"><button id="invokeBtn" class="btn btn-disabled" disabled>Invoke &gt;</button></div>
+      </article>
+      <div id="invokeResult" class="mt-6 hidden max-w-3xl card p-5">
+        <h2>Execution Trace</h2>
+        <p class="subtitle">Planner Agent completed, governance passed, response returned.</p>
+      </div>
+    `
+  );
+}
+
+function renderChatInvoke() {
+  return `
+    <article class="card chat-card">
+      <div class="chat-header">
+        <div>
+          <h2>Conversation</h2>
+          <p class="subtitle">Chat with the deployed workflow and inspect each response trace.</p>
+        </div>
+        ${badge(state.deploymentCreated ? "Active" : "Sandbox", state.deploymentCreated ? "green" : "accent")}
+      </div>
+      <div id="chatMessages" class="chat-messages">
+        ${state.chatMessages.map((message) => `
+          <div class="chat-row ${message.role}">
+            <div class="chat-bubble">
+              <p>${escapeHtml(message.text)}</p>
+              ${message.role === "assistant" && state.chatMessages.length > 1 ? `
+                <div class="chat-trace">
+                  <span>${badge("completed")}</span>
+                  <span>${badge("4 steps", "gray")}</span>
+                  <span>${badge("6.8s", "gray")}</span>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="chat-composer">
+        <textarea id="chatInput" placeholder="Message the workflow..."></textarea>
+        <button id="sendChatBtn" class="btn btn-primary">Send</button>
+      </div>
+      <p class="mt-3 text-xs font-semibold text-slate-500">Press Ctrl+Enter to send. Responses are simulated locally.</p>
+    </article>
+  `;
+}
+
+function renderMarketplace() {
+  const rows = marketplace[state.activeMarketplaceTab];
+  app.innerHTML = `
+    <section class="library-page">
+      <div class="mb-10">
+        <h1>Marketplace</h1>
+        <p class="subtitle">Browse published agents, tools, and workflows - hire (clone) them into your workspace.</p>
+      </div>
+      <label class="search-box"><span>Q</span><input placeholder="Search marketplace..." /></label>
+      <div class="tabs mt-10">
+        ${Object.keys(marketplace).map((tab) => `<button class="tab ${state.activeMarketplaceTab === tab ? "active" : ""}" data-market-tab="${tab}">${tab} (${marketplace[tab].length})</button>`).join("")}
+      </div>
+      <div class="market-grid mt-7">
+        ${rows.map((item) => renderMarketCard(item)).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderMarketCard(item) {
+  const [name, description, tag1, tag2, id] = item;
+  return `
+    <article class="card workflow-card">
+      <div class="flex gap-4">
+        <div class="market-avatar">${icon(state.activeMarketplaceTab === "Tools" ? "tool" : "flow")}</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-start justify-between gap-4">
+            <h2>${escapeHtml(name)}</h2>
+            <button class="top-link">hire</button>
+          </div>
+          <p class="subtitle line-clamp-2">${escapeHtml(description)}</p>
+          <div class="mt-4 flex gap-2">${badge(tag1, "accent")} ${tag2 ? badge(tag2, "blue") : ""}</div>
+          <p class="workflow-id">${id || "market_item"}</p>
         </div>
       </div>
     </article>
   `;
 }
 
-function renderTools() {
-  const tabs = ["MCP Servers", "Custom Tools", "Vector Search", "Enterprise Connectors"];
-  const filtered = state.tools.filter((tool) => tool.tab === state.activeToolTab);
-  app.innerHTML = `
-    <div class="page-shell">
-      ${pageHeader(
-        "Tool Registry",
-        "Connect MCP servers, custom tools, APIs, vector search, and enterprise systems.",
-        `<button class="btn btn-primary" id="addToolBtn">Add Tool</button>`
-      )}
-      <div class="card">
-        <div class="flex overflow-x-auto border-b border-slate-200 px-3">
-          ${tabs.map((tab) => `<button class="tab ${state.activeToolTab === tab ? "active" : ""}" data-tool-tab="${tab}">${tab}</button>`).join("")}
-        </div>
-        <div class="grid gap-4 p-5 lg:grid-cols-2">
-          ${filtered.map((tool) => `
-            <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <h2 class="font-bold text-slate-950">${tool.name}</h2>
-                  <p class="mt-1 text-xs font-bold uppercase tracking-wide text-slate-500">${tool.type}</p>
-                </div>
-                ${badge(tool.status)}
-              </div>
-              <p class="mt-3 text-sm leading-6 text-slate-600">${tool.description}</p>
-              <div class="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-                <div><p class="font-bold">${tool.auth}</p><p class="text-slate-500">Authentication</p></div>
-                <div><p class="font-bold">${tool.review}</p><p class="text-slate-500">Security Review</p></div>
-                <div><p class="font-bold">${tool.agents}</p><p class="text-slate-500">Agents</p></div>
-              </div>
-            </article>
-          `).join("")}
+function renderHistory() {
+  app.innerHTML = pageScaffold(
+    "Execution History",
+    "View and inspect past workflow invocations, outputs, and execution traces",
+    "",
+    `
+      <div class="history-table card">
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Trigger</th>
+              <th>User Input</th>
+              <th>Started</th>
+              <th>Duration</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${executionHistory.map((row, index) => renderHistoryRow(row, index)).join("")}
+          </tbody>
+        </table>
+        <div class="history-pagination">
+          <span>Rows per page:</span>
+          <b>2</b>
+          <span>1-2 of 2</span>
+          <button class="text-slate-300">&lt;</button>
+          <button>&gt;</button>
         </div>
       </div>
-      <div class="mt-6 grid gap-6 xl:grid-cols-[1fr_360px]">
-        <section class="card p-5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold">Add Tool Form</h2>
-            ${badge(state.activeToolTab)}
-          </div>
-          <div id="toolForm" class="mt-5 grid gap-4 md:grid-cols-2">${toolFormFields(state.activeToolTab)}</div>
-        </section>
-        <aside class="card p-5">
-          <h2 class="text-lg font-bold">Enterprise Connectors</h2>
-          <div class="mt-4 grid grid-cols-2 gap-3">
-            ${["Salesforce", "ServiceNow", "Jira", "Confluence", "SharePoint", "Google Drive", "Slack", "Teams"].map((name) => `
-              <div class="rounded-lg border border-slate-200 bg-white p-3 text-sm font-bold text-slate-700">${name}</div>
-            `).join("")}
-          </div>
-          <div class="mt-6 grid gap-3">
-            <button class="btn btn-secondary" id="saveToolsBtn">Save Tools</button>
-            <button class="btn btn-primary" data-screen="graph">Continue to Graph Builder</button>
-          </div>
-        </aside>
-      </div>
-    </div>
-  `;
+    `
+  );
 }
 
-function toolFormFields(tab) {
-  const base = {
-    "MCP Servers": [
-      ["Tool Name", "Web Research MCP"], ["Server URL", "https://mcp.company.com/search"], ["Transport Type", "HTTP / SSE / WebSocket"], ["Authentication", "API Key / OAuth2 / Bearer Token"], ["Headers JSON", "{ \"x-env\": \"sandbox\" }"], ["Allowed Actions", "search, fetch, summarize"], ["Rate Limit", "600 calls / hour"], ["Runtime", "HTTP MCP Server"]
-    ],
-    "Custom Tools": [
-      ["Tool Name", "Finance Risk API Tool"], ["Description", "Scores credit and operational risk"], ["Input Schema", "{ \"vendorId\": \"string\" }"], ["Output Schema", "{ \"riskScore\": \"number\" }"], ["Execution Type", "REST API"], ["Endpoint URL", "https://api.company.com/risk"], ["Method", "POST"], ["Timeout", "30"]
-    ],
-    "Vector Search": [
-      ["Tool Name", "MongoDB Vector Search"], ["Vector DB", "MongoDB Atlas / Pinecone / Weaviate"], ["Index Name", "enterprise_knowledge"], ["Embedding Model", "text-embedding-3-large"], ["Top K", "8"], ["Similarity Threshold", "0.78"], ["Metadata Filters", "businessUnit, sensitivity"], ["Namespace / Collection", "customer_success"], ["Reranking Enabled", "On"]
-    ],
-    "Enterprise Connectors": [
-      ["Connector", "Salesforce"], ["Authentication", "OAuth2"], ["Permission Scope", "read:accounts write:tasks"], ["Connected Object", "Account, Opportunity, Case"], ["Allowed Actions", "read, create task"], ["Rate Limit", "1,000 calls / hour"]
-    ]
-  };
-  return base[tab].map(([label, value]) => `<label class="field">${label}<input value="${escapeHtml(value)}" /></label>`).join("");
-}
-
-function renderGraph() {
-  app.innerHTML = `
-    <div class="page-shell">
-      ${pageHeader(
-        "Graph Builder",
-        "Design multi-agent workflows by connecting agents, tools, decision nodes, and approval gates.",
-        `<button class="btn btn-secondary graph-add" data-kind="Agent">Add Agent Node</button>
-         <button class="btn btn-secondary graph-add" data-kind="Tool">Add Tool Node</button>
-         <button class="btn btn-secondary graph-add" data-kind="Decision">Add Decision Node</button>
-         <button class="btn btn-secondary graph-add" data-kind="Human Approval">Add Human Approval Node</button>`
-      )}
-      <div class="grid gap-6 xl:grid-cols-[1fr_340px]">
-        <section class="space-y-4">
-          <div class="card p-4">
-            <div class="mb-4 flex flex-wrap gap-2">
-              <button class="btn btn-secondary" id="autoArrangeBtn">Auto Arrange</button>
-              <button class="btn btn-primary" id="validateGraphBtn">Validate Graph</button>
-            </div>
-            <div class="graph-canvas">
-              <div class="graph-inner">
-                ${renderGraphSvg()}
-                ${graphNodes.map((node) => `
-                  <button class="graph-node ${node.className} ${state.selectedNodeId === node.id ? "selected" : ""}" data-node="${node.id}" style="left:${node.x}px;top:${node.y}px">
-                    <p class="text-xs font-bold uppercase opacity-80">${node.type}</p>
-                    <p class="mt-2 text-sm font-extrabold leading-tight">${node.label}</p>
-                  </button>
-                `).join("")}
-              </div>
-            </div>
-          </div>
-          <div class="card p-5">
-            <h2 class="text-lg font-bold">Graph Validation</h2>
-            <div class="mt-4 grid gap-3 md:grid-cols-2">
-              ${["Start node exists", "End node exists", "All agents connected", "Tools have auth configured", "Governance rules pending"].map((item, index) => `
-                <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-3">
-                  <span class="text-sm font-semibold">${item}</span>
-                  ${badge(index === 4 ? "Pending" : "Ready")}
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        </section>
-        <aside class="space-y-4">
-          ${nodeDetailsPanel()}
-          <div class="card p-5">
-            <div class="grid gap-3">
-              <button class="btn btn-secondary" id="saveGraphBtn">Save Graph</button>
-              <button class="btn btn-primary" data-screen="governance">Continue to Governance</button>
-            </div>
-          </div>
-        </aside>
-      </div>
-    </div>
-  `;
-}
-
-function renderGraphSvg() {
-  const nodeMap = Object.fromEntries(graphNodes.map((node) => [node.id, node]));
-  const paths = graphEdges.map(([from, to]) => {
-    const a = nodeMap[from];
-    const b = nodeMap[to];
-    const x1 = a.x + 150;
-    const y1 = a.y + 38;
-    const x2 = b.x;
-    const y2 = b.y + 38;
-    const mid = x1 + (x2 - x1) / 2;
-    return `<path d="M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrow)" />`;
-  }).join("");
+function renderHistoryRow(row, index) {
+  const [status, trigger, input, started, duration] = row;
   return `
-    <svg class="graph-svg" viewBox="0 0 1160 510" preserveAspectRatio="none">
-      <defs>
-        <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-          <path d="M0,0 L0,6 L9,3 z" fill="#64748b"></path>
-        </marker>
-      </defs>
-      ${paths}
-    </svg>
+    <tr class="${index === 0 ? "selected" : ""}">
+      <td>${historyStatus(status)}</td>
+      <td>${badge(trigger, "blue")}</td>
+      <td><button class="history-input" data-history-open="${index}">${escapeHtml(input)}</button></td>
+      <td>${started}</td>
+      <td>${duration}</td>
+      <td>
+        <div class="history-actions">
+          <button data-history-open="${index}" title="View">${icon("eye")}</button>
+          <button title="Retry">${icon("retry")}</button>
+          <button title="Delete">${icon("delete")}</button>
+        </div>
+      </td>
+    </tr>
   `;
 }
 
-function nodeDetailsPanel() {
-  const node = graphNodes.find((item) => item.id === state.selectedNodeId) || graphNodes[0];
-  const incoming = graphEdges.filter((edge) => edge[1] === node.id).length;
-  const outgoing = graphEdges.filter((edge) => edge[0] === node.id).length;
-  return `
-    <div class="card p-5">
-      <div class="flex items-center justify-between gap-3">
-        <h2 class="text-lg font-bold">Selected Node Details</h2>
-        ${badge(node.type === "Tool" ? "Connected" : "Ready")}
-      </div>
-      <div class="mt-5 space-y-3 text-sm">
-        ${summaryRow({ label: "Node Name", value: node.label })}
-        ${summaryRow({ label: "Node Type", value: node.type })}
-        ${summaryRow({ label: "Connected Inputs", value: String(incoming) })}
-        ${summaryRow({ label: "Connected Outputs", value: String(outgoing) })}
-        ${summaryRow({ label: "Execution Order", value: node.id === "start" ? "1" : node.id === "end" ? "Final" : "Managed by graph runtime" })}
-        ${summaryRow({ label: "Failure Policy", value: node.type === "Human Approval" ? "Escalate to owner" : "Retry then route to review" })}
-      </div>
-    </div>
-  `;
+function historyStatus(status) {
+  return status === "Failed" ? `<span class="run-status failed">Failed</span>` : `<span class="run-status completed">Completed</span>`;
 }
 
-function renderGovernance() {
-  const groups = [
-    {
-      title: "Risk Management",
-      description: "Developing guardrails to prevent AI from producing discriminatory, biased, harmful, or unsafe outputs.",
-      controls: ["Prompt Injection Detection", "Jailbreak Detection", "Bias Detection", "Toxicity Detection", "PII Redaction", "Hallucination Check", "Unsafe Tool Call Prevention"]
-    },
-    {
-      title: "Compliance & Audit",
-      description: "Ensuring AI tools meet legal, regulatory, and internal requirements while documenting the full development process.",
-      controls: ["Audit Logs", "Version History", "Approval Workflow", "Data Access Logs", "Model Usage Logs", "Exportable Compliance Report"]
-    },
-    {
-      title: "Transparency & Data Handling",
-      description: "Implementing data privacy guidelines and explaining how models make decisions.",
-      controls: ["Explainability Summary", "Data Retention Policy", "Sensitive Data Masking", "Data Residency Rule", "Source Attribution", "Prompt and Response Traceability"]
-    },
-    {
-      title: "Model Monitoring",
-      description: "Continuously auditing AI workflows for performance drift, cost spikes, latency issues, and safety breaches.",
-      controls: ["Latency Monitoring", "Token Usage Monitoring", "Cost Monitoring", "Drift Detection", "Safety Breach Alerts", "Failed Tool Call Alerts", "Real-time Observability Dashboard"]
-    },
-    {
-      title: "Responsible AI Policies",
-      description: "Setting ethical standards for AI use across the organization to build stakeholder trust.",
-      controls: ["Human-in-the-loop Approval", "Fairness Review", "Responsible AI Checklist", "Business Owner Sign-off", "Legal Review", "Security Review"]
-    }
-  ];
-  app.innerHTML = `
-    <div class="page-shell">
-      ${pageHeader(
-        "Governance & Observability",
-        "Apply responsible AI, compliance, security, audit, and monitoring standards before deployment."
-      )}
-      <div class="mb-6 grid gap-6 lg:grid-cols-[1fr_360px]">
-        <section class="card p-5">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-lg font-bold">Governance Readiness Score</h2>
-              <p class="mt-1 text-sm text-slate-500">86% Ready for Deployment</p>
-            </div>
-            ${badge("Ready")}
-          </div>
-          <div class="progress-track mt-5"><div class="progress-bar" style="width:86%"></div></div>
-          <div class="mt-5 grid gap-3 sm:grid-cols-3">
-            ${summaryRow({ label: "Medium Risks", value: "2" })}
-            ${summaryRow({ label: "Approval Pending", value: "1" })}
-            ${summaryRow({ label: "Critical Risks", value: "0" })}
-          </div>
+function openHistoryDetail(index = 0) {
+  const row = executionHistory[index] || executionHistory[0];
+  const [status, , input, started, duration] = row;
+  const detail = historyDetails[index] || historyDetails[0];
+  const existing = $("#historyDetailLayer");
+  if (existing) existing.remove();
+  const layer = document.createElement("div");
+  layer.id = "historyDetailLayer";
+  layer.className = "history-detail-layer";
+  layer.innerHTML = `
+    <div class="history-detail-backdrop" data-close-history></div>
+    <aside class="history-detail-panel">
+      <div class="history-detail-content">
+        <div class="run-meta">
+          ${historyStatus(status)}
+          <span>${started}</span>
+          <span class="duration-pill">${duration}</span>
+        </div>
+        <div class="run-grid">
+          <div><p>Started</p><b>${detail.started}</b></div>
+          <div><p>Ended</p><b>${detail.ended}</b></div>
+          <div><p>Deployment</p><b>${detail.deployment}</b></div>
+        </div>
+        <hr>
+        <h3>User Input</h3>
+        <pre class="user-input-box">${escapeHtml(input)}</pre>
+        <div class="final-output-head">
+          <h3>Final Output</h3>
+          <div class="segmented mini"><button class="active">Rendered</button><button>Raw</button></div>
+        </div>
+        <div class="rendered-output">
+          <h1>${detail.title}</h1>
+          <p>${detail.summary}</p>
+          <hr>
+          ${detail.sections.map(([title, copy]) => `<h2>${title}</h2><p>${copy}</p>`).join("")}
+        </div>
+        <section class="trace-section">
+          <h3>Execution Trace <span>(${detail.trace.length} steps)</span></h3>
+          ${traceWave("RUN", status === "Failed" ? "blocked" : "completed", detail.trace)}
         </section>
-        <aside class="card p-5">
-          <h2 class="text-lg font-bold">Observability Tools</h2>
-          <div class="mt-4 flex flex-wrap gap-2">
-            ${["LangSmith", "OpenTelemetry", "Datadog", "Grafana", "Azure Monitor", "Custom Logs", "Prompt Trace Viewer"].map((item) => badge(item)).join("")}
-          </div>
-          <div class="mt-6 grid gap-3">
-            <button class="btn btn-secondary" id="saveGovernanceBtn">Save Governance</button>
-            <button class="btn btn-primary" data-screen="deploy">Continue to Deploy</button>
-          </div>
-        </aside>
       </div>
-      <div class="grid gap-4 xl:grid-cols-2">
-        ${groups.map((group) => `
-          <article class="card p-5">
-            <h2 class="text-lg font-bold text-slate-950">${group.title}</h2>
-            <p class="mt-2 text-sm leading-6 text-slate-600">${group.description}</p>
-            <div class="mt-5 grid gap-3">
-              ${group.controls.map((control) => `
-                <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-3">
-                  <div>
-                    <p class="text-sm font-bold text-slate-800">${control}</p>
-                    <p class="text-xs text-slate-500">${state.governance[control] ? "Enabled policy control" : "Requires owner review"}</p>
-                  </div>
-                  <button class="toggle ${state.governance[control] ? "on" : ""}" data-governance="${control}" aria-label="Toggle ${control}"></button>
-                </div>
-              `).join("")}
-            </div>
-          </article>
+    </aside>
+  `;
+  document.body.appendChild(layer);
+}
+
+function traceWave(title, count, steps) {
+  return `
+    <div class="trace-wave">
+      <div class="wave-title">${title} ${badge(count, "blue")}</div>
+      <div class="wave-steps">
+        ${steps.map(([name, tools, time]) => `
+          <div class="trace-step">
+            <div class="flex items-center gap-3"><span class="tiny-icon">${icon("bot")}</span><b>${name}</b></div>
+            <div class="flex gap-2">${historyStatus("Completed")} ${tools ? badge(tools, "gray") : ""} ${badge(time, "gray")}</div>
+            <span>v</span>
+          </div>
         `).join("")}
       </div>
     </div>
   `;
 }
 
-function renderDeploy() {
-  const steps = ["Graph validated", "Tools authenticated", "Governance approved", "Sample test completed", "Audit logging enabled"];
-  app.innerHTML = `
-    <div class="page-shell">
-      ${pageHeader(
-        "Deploy Workflow",
-        "Package and deploy your governed multi-agent workflow into enterprise runtime."
-      )}
-      <div class="grid gap-6 xl:grid-cols-[1fr_380px]">
-        <section class="space-y-6">
-          <div class="card p-5">
-            <h2 class="text-lg font-bold">Deployment Summary</h2>
-            <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              ${summaryRow({ label: "Workflow Name", value: state.workflow.name })}
-              ${summaryRow({ label: "Agents Count", value: String(state.agents.length) })}
-              ${summaryRow({ label: "Tools Count", value: String(state.tools.length) })}
-              ${summaryRow({ label: "Governance Score", value: "86%" })}
-              ${summaryRow({ label: "Graph Validation", value: "Passed" })}
-              ${summaryRow({ label: "Estimated Cost", value: "$42 / 1,000 runs" })}
-            </div>
-          </div>
-          <div class="card p-5">
-            <h2 class="text-lg font-bold">Deployment Configuration</h2>
-            <div class="mt-5 grid gap-5 lg:grid-cols-2">
-              <label class="field">Deployment Environment
-                <select><option>Sandbox</option><option>Staging</option><option>Production</option></select>
-              </label>
-              <label class="field">Runtime
-                <select><option>Serverless</option><option>Kubernetes</option><option>Internal AI Runtime</option><option>Edge Runtime</option></select>
-              </label>
-              <label class="field">Min Instances<input type="number" value="2" /></label>
-              <label class="field">Max Instances<input type="number" value="12" /></label>
-            </div>
-            <div class="mt-5 grid gap-3 sm:grid-cols-2">
-              ${["Auto Scale", "Private Endpoint", "VPC Enabled", "Secrets Manager", "Role-Based Access Control"].map((item) => `
-                <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-3">
-                  <span class="text-sm font-bold">${item}</span>
-                  <button class="toggle on" data-simple-toggle aria-label="Toggle ${item}"></button>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        </section>
-        <aside class="space-y-6">
-          <div class="card p-5">
-            <h2 class="text-lg font-bold">Deployment Checklist</h2>
-            <div class="mt-4 grid gap-3">
-              ${steps.map((step) => `
-                <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-3">
-                  <span class="text-sm font-semibold">${step}</span>
-                  ${badge("Ready")}
-                </div>
-              `).join("")}
-            </div>
-            <button class="btn btn-primary mt-5 w-full" id="deployBtn">Deploy Workflow</button>
-          </div>
-          <div class="card p-5">
-            <h2 class="text-lg font-bold">Deployment Progress</h2>
-            <div id="deployProgress" class="mt-4 space-y-3">
-              ${state.deployComplete ? deploySuccessHtml() : `<p class="text-sm text-slate-500">Ready to deploy.</p>`}
-            </div>
-          </div>
-        </aside>
+function renderSchedule() {
+  app.innerHTML = pageScaffold(
+    "Schedule",
+    "Configure scheduled runs for this workflow",
+    `<button class="btn btn-primary" id="createSchedule">+ Create Schedule</button>`,
+    `
+      <div class="empty-state">
+        <div>
+          <div class="empty-icon">${icon("cal")}</div>
+          <h2>No scheduled runs yet</h2>
+          <p class="mt-3">Create a schedule to run this workflow automatically.</p>
+        </div>
       </div>
-    </div>
-  `;
-}
-
-function deploySuccessHtml() {
-  return `
-    ${badge("Live")}
-    ${summaryRow({ label: "Deployment URL", value: "https://api.company.ai/workflows/customer-support-agent/run" })}
-    ${summaryRow({ label: "Version", value: "v1.0.3" })}
-    ${summaryRow({ label: "Runtime Status", value: "Live" })}
-  `;
-}
-
-function renderTest() {
-  const timeline = ["Start", "Planner Agent", "Research Agent", "Web Search MCP", "Compliance Agent", "Response Writer Agent", "End"];
-  app.innerHTML = `
-    <div class="page-shell">
-      ${pageHeader(
-        "Test Workflow",
-        "Run test scenarios and inspect agent reasoning, tool usage, latency, and outputs."
-      )}
-      <div class="grid gap-6 xl:grid-cols-[320px_1fr_340px]">
-        <section class="card p-5">
-          <h2 class="text-lg font-bold">Sample Input</h2>
-          <textarea id="sampleInput" class="textarea mt-4 min-h-44">Analyze this customer escalation and recommend next action. The customer has opened four tickets in seven days and renewal is at risk.</textarea>
-          <div class="mt-4 grid gap-2">
-            ${["Customer escalation analysis", "Finance risk review", "HR policy question", "Sales lead enrichment"].map((item) => `
-              <button class="btn btn-secondary justify-start template-btn" data-template="${item}">${item}</button>
-            `).join("")}
-          </div>
-          <button id="runTestBtn" class="btn btn-primary mt-5 w-full">Run Test</button>
-        </section>
-        <section class="card p-5">
-          <h2 class="text-lg font-bold">Execution Timeline</h2>
-          <div id="timeline" class="mt-5">
-            ${timeline.map((step, index) => {
-              const done = state.testStepsDone.includes(index);
-              const running = state.runningTest && state.testStepsDone.length === index;
-              return `
-                <div class="timeline-step ${done ? "done" : ""} ${running ? "running" : ""}">
-                  <p class="font-bold">${step}</p>
-                  <p class="text-sm text-slate-500">${done ? "Completed" : running ? "Running" : "Waiting"}</p>
-                </div>
-              `;
-            }).join("")}
-          </div>
-          <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <h3 class="font-bold">Execution Logs</h3>
-            <div id="logs" class="mt-3 max-h-56 overflow-auto text-sm">
-              ${(state.logs.length ? state.logs : [{ time: "--", node: "System", status: "Idle", message: "No test run yet." }]).map((log) => `
-                <div class="grid gap-2 border-b border-slate-200 py-2 sm:grid-cols-[90px_150px_90px_1fr]">
-                  <span class="text-slate-500">${log.time}</span>
-                  <span class="font-semibold">${log.node}</span>
-                  <span>${badge(log.status)}</span>
-                  <span class="text-slate-600">${log.message}</span>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        </section>
-        <aside class="card p-5">
-          <h2 class="text-lg font-bold">Final Output</h2>
-          <div id="testOutput" class="mt-4 space-y-3">
-            ${state.testStepsDone.length === 7 ? finalOutputHtml() : `<p class="text-sm leading-6 text-slate-500">Run a scenario to inspect output, confidence, tokens, cost, latency, and governance result.</p>`}
-          </div>
-          <div class="mt-6 grid gap-3">
-            <button class="btn btn-secondary" id="saveTestBtn">Save Test Result</button>
-            <button class="btn btn-primary" data-screen="export">Continue to Export</button>
-          </div>
-        </aside>
-      </div>
-    </div>
-  `;
-}
-
-function finalOutputHtml() {
-  return `
-    <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm leading-6 text-emerald-950">
-      The issue requires priority handling. Escalate to Tier 2 support, attach account health context, and trigger a customer success follow-up within four business hours.
-    </div>
-    ${summaryRow({ label: "Confidence Score", value: "91%" })}
-    ${summaryRow({ label: "Tool Calls", value: "3" })}
-    ${summaryRow({ label: "Token Usage", value: "8,420" })}
-    ${summaryRow({ label: "Cost", value: "$0.74" })}
-    ${summaryRow({ label: "Latency", value: "7.8 seconds" })}
-    ${summaryRow({ label: "Governance Result", value: "Passed with medium-risk note" })}
-  `;
-}
-
-function renderExport() {
-  const snippets = {
-    cURL: `curl -X POST "https://api.company.ai/api/workflows/customer-support-agent/run" \\
-  -H "Authorization: Bearer $AGENTMESH_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "input": "Analyze this customer escalation and recommend next action",
-    "context": {
-      "businessUnit": "Customer Success",
-      "priority": "High"
-    }
-  }'`,
-    "JavaScript fetch": `const response = await fetch("https://api.company.ai/api/workflows/customer-support-agent/run", {
-  method: "POST",
-  headers: {
-    "Authorization": "Bearer " + apiKey,
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify({
-    input: "Analyze this customer escalation and recommend next action",
-    context: { businessUnit: "Customer Success", priority: "High" }
-  })
-});`,
-    "Python requests": `import requests
-
-response = requests.post(
-    "https://api.company.ai/api/workflows/customer-support-agent/run",
-    headers={"Authorization": f"Bearer {api_key}"},
-    json={
-        "input": "Analyze this customer escalation and recommend next action",
-        "context": {"businessUnit": "Customer Success", "priority": "High"}
-    }
-)`,
-    "Node.js Axios": `const axios = require("axios");
-
-const { data } = await axios.post(
-  "https://api.company.ai/api/workflows/customer-support-agent/run",
-  {
-    input: "Analyze this customer escalation and recommend next action",
-    context: { businessUnit: "Customer Success", priority: "High" }
-  },
-  { headers: { Authorization: \`Bearer \${apiKey}\` } }
-);`
-  };
-  const requestBody = `{
-  "input": "Analyze this customer escalation and recommend next action",
-  "context": {
-    "businessUnit": "Customer Success",
-    "priority": "High"
-  }
-}`;
-  const responseBody = `{
-  "workflowId": "wf_enterprise_001",
-  "status": "completed",
-  "output": {
-    "summary": "The issue requires priority handling...",
-    "recommendedAction": "Escalate to Tier 2 support",
-    "confidence": 0.91
-  },
-  "traceId": "trace_abc123"
-}`;
-  app.innerHTML = `
-    <div class="page-shell">
-      ${pageHeader(
-        "Export Workflow",
-        "Expose this agent workflow as a secure REST API for other teams and applications.",
-        `<button class="btn btn-primary" id="copyEndpointBtn">Copy Endpoint</button>
-         <button class="btn btn-secondary" id="generateKeyBtn">Generate API Key</button>
-         <button class="btn btn-secondary" id="downloadSpecBtn">Download OpenAPI Spec</button>`
-      )}
-      <div class="grid gap-6 xl:grid-cols-[1fr_360px]">
-        <section class="space-y-6">
-          <div class="card p-5">
-            <h2 class="text-lg font-bold">API Summary</h2>
-            <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              ${summaryRow({ label: "API Name", value: "Customer Support Agent Mesh API" })}
-              ${summaryRow({ label: "Endpoint URL", value: "/api/workflows/customer-support-agent/run" })}
-              ${summaryRow({ label: "Method", value: "POST" })}
-              ${summaryRow({ label: "Authentication", value: "API Key / OAuth2 / JWT" })}
-              ${summaryRow({ label: "Version", value: "v1.0.3" })}
-              ${summaryRow({ label: "Rate Limit", value: "1,000 requests / hour" })}
-              ${summaryRow({ label: "Status", value: "Live" })}
-            </div>
-          </div>
-          <div class="card p-5">
-            <div class="flex overflow-x-auto border-b border-slate-200">
-              ${Object.keys(snippets).map((tab) => `<button class="tab ${state.activeCodeTab === tab ? "active" : ""}" data-code-tab="${tab}">${tab}</button>`).join("")}
-            </div>
-            <pre class="code-block mt-5"><code>${escapeHtml(snippets[state.activeCodeTab])}</code></pre>
-          </div>
-          <div class="grid gap-6 lg:grid-cols-2">
-            <div class="card p-5">
-              <h2 class="text-lg font-bold">Example Request Body</h2>
-              <pre class="code-block mt-4"><code>${escapeHtml(requestBody)}</code></pre>
-            </div>
-            <div class="card p-5">
-              <h2 class="text-lg font-bold">Example Response Body</h2>
-              <pre class="code-block mt-4"><code>${escapeHtml(responseBody)}</code></pre>
-            </div>
-          </div>
-        </section>
-        <aside class="space-y-6">
-          <div class="card p-5">
-            <h2 class="text-lg font-bold">SDK Generation</h2>
-            <div class="mt-4 grid gap-3">
-              ${["JavaScript SDK", "Python SDK", "Java SDK"].map((item) => `<button class="btn btn-secondary justify-start sdk-btn">${item}</button>`).join("")}
-            </div>
-          </div>
-          <div class="card p-5">
-            <h2 class="text-lg font-bold">API Access Controls</h2>
-            <div class="mt-4 space-y-3">
-              ${summaryRow({ label: "Allowed Teams", value: "Customer Success, Support Ops, AI Platform" })}
-              ${summaryRow({ label: "API Keys", value: "4 active keys" })}
-              ${summaryRow({ label: "Usage Quotas", value: "25,000 monthly runs" })}
-              ${summaryRow({ label: "Audit Logs", value: "Enabled" })}
-            </div>
-          </div>
-        </aside>
-      </div>
-    </div>
-  `;
-}
-
-function renderBusinessValue() {
-  $("#businessValueGrid").innerHTML = businessValues.map((value, index) => `
-    <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
-      <div class="grid h-9 w-9 place-items-center rounded-lg bg-indigo-100 text-sm font-extrabold text-indigo-700">${index + 1}</div>
-      <p class="mt-4 text-lg font-extrabold text-slate-950">${value}</p>
-      <p class="mt-2 text-sm leading-6 text-slate-600">A board-level value driver for repeatable, governed AI delivery.</p>
-    </div>
-  `).join("");
+    `
+  );
 }
 
 function render() {
-  renderNav();
-  const map = {
-    dashboard: renderDashboard,
+  if (state.workflowOpen) renderNav();
+  const renderers = {
+    workflows: renderWorkflows,
+    overview: renderOverview,
     agents: renderAgents,
     tools: renderTools,
     graph: renderGraph,
     governance: renderGovernance,
-    deploy: renderDeploy,
+    deployments: renderDeployments,
     test: renderTest,
-    export: renderExport
+    marketplace: renderMarketplace,
+    history: renderHistory,
+    schedule: renderSchedule
   };
-  map[state.currentScreen]();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  renderers[state.screen]();
 }
 
-function navigate(screen) {
-  state.currentScreen = screen;
-  $("#sidebar").classList.remove("open");
-  render();
+function openWorkflow(name = "Demoworkflow") {
+  state.workflowName = name === "Demoworkflow" ? name : name;
+  state.workflowId = name === "Demoworkflow" ? "wf_f699acec" : "wf_a81c42d9";
+  setScreen("overview");
+}
+
+function openAgentDrawer() {
+  $("#agentName").value = "";
+  $("#agentDescription").value = "";
+  $("#agentModel").value = "";
+  $("#agentTemp").value = "0.7";
+  $("#agentTempValue").textContent = "0.7";
+  $("#agentDrawer").classList.remove("hidden");
+}
+
+function openToolDrawer() {
+  renderToolTypes();
+  renderToolDynamicFields();
+  $("#toolDrawer").classList.remove("hidden");
+}
+
+function renderToolTypes() {
+  $("#toolTypeTabs").innerHTML = ["HTTP", "MCP", "Function", "Vector Search"].map((type) => `
+    <button type="button" class="${state.activeToolType === type ? "active" : ""}" data-tool-type="${type}">${type}</button>
+  `).join("");
+}
+
+function renderToolDynamicFields() {
+  const fields = {
+    HTTP: `
+      <h3>HTTP Configuration</h3>
+      <label class="floating-field"><span>Method</span><select><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select></label>
+      <label class="floating-field"><input placeholder="URL" /></label>
+      <label class="floating-field"><textarea placeholder="Headers"></textarea><small>e.g., {"Authorization": "Bearer xxx"}</small></label>
+      <label class="floating-field"><textarea placeholder="Query Parameters"></textarea><small>e.g., {"limit": "10"}</small></label>
+    `,
+    MCP: `
+      <h3>MCP Configuration</h3>
+      <label class="floating-field"><input placeholder="Server URL or Command" /></label>
+      <label class="floating-field"><input placeholder="Transport: HTTP / SSE / WebSocket" /></label>
+      <label class="floating-field"><textarea placeholder="Environment Variables"></textarea></label>
+    `,
+    Function: `
+      <h3>Function Configuration</h3>
+      <label class="floating-field"><input placeholder="Function Name" /></label>
+      <label class="floating-field"><textarea placeholder="Input Schema"></textarea></label>
+      <label class="floating-field"><textarea placeholder="Output Schema"></textarea></label>
+    `,
+    "Vector Search": `
+      <h3>Vector Search Configuration</h3>
+      <label class="floating-field"><input placeholder="Vector DB" /></label>
+      <label class="floating-field"><input placeholder="Index Name" /></label>
+      <label class="floating-field"><input placeholder="Top K" /></label>
+    `
+  };
+  $("#toolDynamicFields").innerHTML = fields[state.activeToolType];
+}
+
+function renderNodeChoices() {
+  $("#nodeChoices").innerHTML = nodeTypes.map(([name, description, kind]) => `
+    <button class="node-choice" data-node-choice="${name}">
+      <span class="choice-icon">${icon(kind)}</span>
+      <span class="text-left"><h3 class="font-black">${name}</h3><p class="text-sm text-slate-500">${description}</p></span>
+    </button>
+  `).join("");
 }
 
 document.addEventListener("click", (event) => {
-  const screenButton = event.target.closest("[data-screen]");
-  if (screenButton) navigate(screenButton.dataset.screen);
+  const screenBtn = event.target.closest("[data-screen]");
+  if (screenBtn) setScreen(screenBtn.dataset.screen);
 
   if (event.target.closest("#mobileMenuBtn")) $("#sidebar").classList.toggle("open");
-  if (event.target.closest("#businessValueBtn")) {
-    renderBusinessValue();
-    $("#businessModal").classList.remove("hidden");
-  }
-  if (event.target.closest("[data-close-business]")) $("#businessModal").classList.add("hidden");
   if (event.target.closest("#createWorkflowBtn")) $("#workflowModal").classList.remove("hidden");
   if (event.target.closest("[data-close-modal]")) $("#workflowModal").classList.add("hidden");
-  if (event.target.closest(".open-workflow")) {
-    state.workflow.name = event.target.closest(".open-workflow").dataset.name;
-    toast("Workflow opened");
-    navigate("agents");
+  if (event.target.closest("[data-open-workflow]")) openWorkflow(event.target.closest("[data-open-workflow]").dataset.openWorkflow);
+  if (event.target.closest("#openAgentDrawer") || event.target.closest("#openAgentDrawerEmpty")) openAgentDrawer();
+  if (event.target.closest("[data-close-drawer]")) $("#agentDrawer").classList.add("hidden");
+  if (event.target.closest("#openToolDrawer")) openToolDrawer();
+  if (event.target.closest("[data-close-tool]")) $("#toolDrawer").classList.add("hidden");
+  const toolType = event.target.closest("[data-tool-type]");
+  if (toolType) {
+    state.activeToolType = toolType.dataset.toolType;
+    renderToolTypes();
+    renderToolDynamicFields();
   }
-  if (event.target.closest("#addAgentBtn")) addAgent();
-  if (event.target.closest(".select-agent")) {
-    state.selectedAgentId = event.target.closest(".select-agent").dataset.id;
+  if (event.target.closest("#openNodeModal")) {
+    renderNodeChoices();
+    $("#nodeModal").classList.remove("hidden");
+  }
+  const nodeChoice = event.target.closest("[data-node-choice]");
+  if (nodeChoice) {
+    if (!state.agents.length) {
+      state.agents.push({ name: "demo_agent", temp: 0.7, id: "ag_8b43184c" });
+    }
+    state.graphNodes = ["demo_agent"];
+    $("#nodeModal").classList.add("hidden");
+    toast("Node added - configure settings in the inspector panel");
     render();
   }
-  if (event.target.closest(".duplicate-agent")) duplicateAgent(event.target.closest(".duplicate-agent").dataset.id);
-  if (event.target.closest(".delete-agent")) deleteAgent(event.target.closest(".delete-agent").dataset.id);
-  if (event.target.closest("[data-toggle-agent]")) toggleAgentApproval(event.target.closest("[data-toggle-agent]").dataset.toggleAgent);
-  if (event.target.closest("#saveAgentsBtn")) toast("Agents saved");
-  if (event.target.closest("[data-tool-tab]")) {
-    state.activeToolTab = event.target.closest("[data-tool-tab]").dataset.toolTab;
+  if (event.target.closest("#addEdgeBtn") && state.graphNodes.length) {
+    state.graphEdges = 2;
+    toast("Edge created");
     render();
   }
-  if (event.target.closest("#addToolBtn")) addTool();
-  if (event.target.closest("#saveToolsBtn")) toast("Tool registry saved");
-  if (event.target.closest("[data-node]")) {
-    state.selectedNodeId = event.target.closest("[data-node]").dataset.node;
+  if (event.target.closest("#validateGraph")) toast("Graph validation passed");
+  if (event.target.closest("#saveGraph")) toast("Graph saved");
+  if (event.target.closest("#runGovernance")) {
+    $("#governanceResult").classList.remove("hidden");
+    toast("Governance rules passed");
+  }
+  if (event.target.closest("#deployNow")) {
+    state.deploymentCreated = true;
+    toast("Workflow deployed successfully!");
     render();
   }
-  if (event.target.closest(".graph-add")) toast(`${event.target.closest(".graph-add").dataset.kind} node added to mock canvas`);
-  if (event.target.closest("#autoArrangeBtn")) toast("Graph auto-arranged");
-  if (event.target.closest("#validateGraphBtn")) toast("Graph validation passed with governance pending");
-  if (event.target.closest("#saveGraphBtn")) toast("Workflow graph saved");
-  if (event.target.closest("[data-governance]")) {
-    const key = event.target.closest("[data-governance]").dataset.governance;
-    state.governance[key] = !state.governance[key];
-    render();
-    toast(`${key} ${state.governance[key] ? "enabled" : "disabled"}`);
+  if (event.target.closest("#publishMarketplace")) {
+    toast("Workflow published to marketplace");
+    setScreen("marketplace");
   }
-  if (event.target.closest("[data-simple-toggle]")) event.target.closest("[data-simple-toggle]").classList.toggle("on");
-  if (event.target.closest("#saveGovernanceBtn")) toast("Governance controls saved");
-  if (event.target.closest("#deployBtn")) simulateDeploy();
-  if (event.target.closest(".template-btn")) setTemplate(event.target.closest(".template-btn").dataset.template);
-  if (event.target.closest("#runTestBtn")) simulateTest();
-  if (event.target.closest("#saveTestBtn")) toast("Test result saved to audit history");
-  if (event.target.closest("[data-code-tab]")) {
-    state.activeCodeTab = event.target.closest("[data-code-tab]").dataset.codeTab;
+  if (event.target.closest("#shareWorkflow")) toast("Share link copied");
+  if (event.target.closest("#cloneWorkflow")) toast("Workflow cloned");
+  if (event.target.closest("#deleteWorkflow")) toast("Delete blocked in demo mode");
+  if (event.target.closest("#createSchedule")) toast("Schedule created");
+  const invokeMode = event.target.closest("[data-invoke-mode]");
+  if (invokeMode) {
+    state.invokeMode = invokeMode.dataset.invokeMode;
     render();
   }
-  if (event.target.closest("#copyEndpointBtn")) copyEndpoint();
-  if (event.target.closest("#generateKeyBtn")) toast("Mock API key generated");
-  if (event.target.closest("#downloadSpecBtn")) toast("OpenAPI spec prepared for download");
-  if (event.target.closest(".sdk-btn")) toast(`${event.target.textContent.trim()} generation queued`);
+  if (event.target.closest("#sendChatBtn")) sendChatMessage();
+  if (event.target.closest("#assistFab")) toggleAssistPanel();
+  if (event.target.closest("#closeAssistPanel")) toggleAssistPanel(false);
+  const historyOpen = event.target.closest("[data-history-open]");
+  if (historyOpen) openHistoryDetail(Number(historyOpen.dataset.historyOpen));
+  if (event.target.closest("[data-close-history]")) $("#historyDetailLayer")?.remove();
+  const marketTab = event.target.closest("[data-market-tab]");
+  if (marketTab) {
+    state.activeMarketplaceTab = marketTab.dataset.marketTab;
+    render();
+  }
+});
+
+$("#assistForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  sendAssistMessage();
 });
 
 document.addEventListener("input", (event) => {
-  const el = event.target.closest("[data-update-agent]");
-  if (!el) return;
-  const agent = state.agents.find((item) => item.id === el.dataset.updateAgent);
-  if (!agent) return;
-  const numeric = ["temp", "maxTokens", "topP", "timeout"].includes(el.dataset.field);
-  agent[el.dataset.field] = numeric ? Number(el.value) : el.value;
-  state.selectedAgentId = agent.id;
+  if (event.target.id === "workflowName") {
+    $("#createWorkflowSubmit").classList.toggle("btn-disabled", !event.target.value.trim());
+    $("#createWorkflowSubmit").classList.toggle("btn-primary", Boolean(event.target.value.trim()));
+  }
+  if (event.target.id === "agentName") {
+    $("#createAgentSubmit").classList.toggle("btn-disabled", !event.target.value.trim());
+    $("#createAgentSubmit").classList.toggle("btn-primary", Boolean(event.target.value.trim()));
+  }
+  if (event.target.id === "toolName") {
+    $("#createToolSubmit").classList.toggle("btn-disabled", !event.target.value.trim());
+    $("#createToolSubmit").classList.toggle("btn-primary", Boolean(event.target.value.trim()));
+  }
+  if (event.target.id === "agentTemp") $("#agentTempValue").textContent = event.target.value;
+  if (event.target.id === "invokeInput") {
+    const enabled = Boolean(event.target.value.trim());
+    $("#invokeBtn").disabled = !enabled;
+    $("#invokeBtn").classList.toggle("btn-disabled", !enabled);
+    $("#invokeBtn").classList.toggle("btn-primary", enabled);
+  }
 });
 
 $("#workflowForm").addEventListener("submit", (event) => {
   event.preventDefault();
-  state.workflow = {
-    name: $("#workflowName").value,
-    description: $("#workflowDescription").value,
-    businessUnit: $("#businessUnit").value,
-    ownerTeam: $("#ownerTeam").value,
-    environment: $("#environment").value
-  };
+  const name = $("#workflowName").value.trim();
+  if (!name) return;
+  state.workflowName = name;
+  state.workflowId = "wf_f699acec";
   $("#workflowModal").classList.add("hidden");
-  toast("Workflow created");
-  navigate("agents");
+  toast("Workflow created successfully");
+  setScreen("overview");
 });
 
-function addAgent() {
-  const id = `agent_${Date.now()}`;
+$("#agentForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = $("#agentName").value.trim();
+  if (!name) return;
   state.agents.push({
-    id,
-    name: "New Specialist Agent",
-    description: "Configure this agent for a specialized enterprise task.",
-    role: "Specialist",
-    provider: "OpenAI",
-    model: "GPT-4.1",
-    temp: 0.3,
-    maxTokens: 1600,
-    topP: 0.9,
-    systemPrompt: "Follow enterprise policy and produce structured output.",
-    inputSchema: '{\n  "input": "string"\n}',
-    outputSchema: '{\n  "result": "string"\n}',
-    memory: "Short-term",
-    approval: false,
-    retry: "1 Retry",
-    timeout: 45
+    name,
+    temp: Number($("#agentTemp").value),
+    id: "ag_8b43184c"
   });
-  state.selectedAgentId = id;
-  render();
-  toast("Agent added");
-}
+  $("#agentDrawer").classList.add("hidden");
+  toast("Agent created");
+  setScreen("agents");
+});
 
-function duplicateAgent(id) {
-  const agent = state.agents.find((item) => item.id === id);
-  if (!agent) return;
-  const copy = { ...agent, id: `agent_${Date.now()}`, name: `${agent.name} Copy` };
-  state.agents.push(copy);
-  state.selectedAgentId = copy.id;
-  render();
-  toast("Agent duplicated");
-}
+$("#toolForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = $("#toolName").value.trim();
+  if (!name) return;
+  state.tools.push({ name, type: state.activeToolType });
+  $("#toolDrawer").classList.add("hidden");
+  toast("Tool created");
+  setScreen("tools");
+});
 
-function deleteAgent(id) {
-  if (state.agents.length === 1) {
-    toast("At least one agent is required");
-    return;
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    $("#workflowModal").classList.add("hidden");
+    $("#agentDrawer").classList.add("hidden");
+    $("#toolDrawer").classList.add("hidden");
+    $("#nodeModal").classList.add("hidden");
+    $("#historyDetailLayer")?.remove();
+    toggleAssistPanel(false);
   }
-  state.agents = state.agents.filter((agent) => agent.id !== id);
-  state.selectedAgentId = state.agents[0].id;
-  render();
-  toast("Agent deleted");
-}
-
-function toggleAgentApproval(id) {
-  const agent = state.agents.find((item) => item.id === id);
-  if (!agent) return;
-  agent.approval = !agent.approval;
-  state.selectedAgentId = id;
-  render();
-}
-
-function addTool() {
-  const toolByTab = {
-    "MCP Servers": { name: "New MCP Server", type: "HTTP MCP Server", auth: "API Key" },
-    "Custom Tools": { name: "New Custom Tool", type: "REST API Tool", auth: "Bearer Token" },
-    "Vector Search": { name: "New Vector Search", type: "Vector Search", auth: "Secrets Manager" },
-    "Enterprise Connectors": { name: "New Enterprise Connector", type: "Enterprise Connector", auth: "OAuth2" }
-  };
-  const template = toolByTab[state.activeToolTab];
-  state.tools.push({
-    ...template,
-    description: "New tool connection ready for configuration.",
-    status: "Review",
-    review: "Pending",
-    agents: 0,
-    tab: state.activeToolTab
-  });
-  render();
-  toast("Tool added");
-}
-
-function simulateDeploy() {
-  const container = $("#deployProgress");
-  const steps = ["Packaging workflow", "Validating tools", "Applying governance policies", "Creating runtime", "Deployment successful"];
-  container.innerHTML = "";
-  state.deployComplete = false;
-  steps.forEach((step, index) => {
-    setTimeout(() => {
-      container.innerHTML += `
-        <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 p-3">
-          <span class="text-sm font-bold">${step}</span>
-          ${badge(index === steps.length - 1 ? "Live" : "Ready")}
-        </div>
-      `;
-      if (index === steps.length - 1) {
-        state.deployComplete = true;
-        container.innerHTML += deploySuccessHtml();
-        toast("Deployment successful");
-      }
-    }, index * 650);
-  });
-}
-
-function setTemplate(template) {
-  const templates = {
-    "Customer escalation analysis": "Analyze this customer escalation and recommend next action. The customer has opened four tickets in seven days and renewal is at risk.",
-    "Finance risk review": "Review this vendor renewal for risk exposure, policy exceptions, and approval requirements.",
-    "HR policy question": "Answer whether a remote employee can expense coworking space under the current HR policy.",
-    "Sales lead enrichment": "Research this target account and prepare a short sales intelligence brief for the account executive."
-  };
-  $("#sampleInput").value = templates[template];
-}
-
-function simulateTest() {
-  if (state.runningTest) return;
-  state.runningTest = true;
-  state.testStepsDone = [];
-  state.logs = [];
-  const nodes = ["Start", "Planner Agent", "Research Agent", "Web Search MCP", "Compliance Agent", "Response Writer Agent", "End"];
-  nodes.forEach((node, index) => {
-    setTimeout(() => {
-      state.testStepsDone.push(index);
-      state.logs.push({
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-        node,
-        status: "Ready",
-        message: index === 0 ? "Execution started" : index === nodes.length - 1 ? "Workflow completed" : "Node completed successfully"
-      });
-      if (index === nodes.length - 1) {
-        state.runningTest = false;
-        toast("Test execution completed");
-      }
-      if (state.currentScreen === "test") render();
-    }, index * 520);
-  });
-  render();
-}
-
-function copyEndpoint() {
-  const endpoint = "https://api.company.ai/api/workflows/customer-support-agent/run";
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(endpoint).then(() => toast("Endpoint copied"));
-  } else {
-    toast("Endpoint ready to copy");
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && state.screen === "test") {
+    const chatInput = $("#chatInput");
+    const input = $("#invokeInput");
+    if (chatInput?.value.trim()) {
+      sendChatMessage();
+    } else if (input?.value.trim()) {
+      $("#invokeResult").classList.remove("hidden");
+      toast("Workflow invoked successfully");
+    }
   }
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && event.target.id === "assistInput") {
+    sendAssistMessage();
+  }
+});
+
+document.addEventListener("click", (event) => {
+  if (event.target.closest("#invokeBtn") && !$("#invokeBtn").disabled) {
+    $("#invokeResult").classList.remove("hidden");
+    toast("Workflow invoked successfully");
+  }
+});
+
+function sendChatMessage() {
+  const input = $("#chatInput");
+  const text = input?.value.trim();
+  if (!text) return;
+  state.chatMessages.push({ role: "user", text });
+  state.chatMessages.push({
+    role: "assistant",
+    text: "Completed. The workflow planned the request, checked available context, applied governance rules, and returned a concise response with trace metadata."
+  });
+  toast("Chat invocation completed");
+  render();
+  setTimeout(() => {
+    const messages = $("#chatMessages");
+    if (messages) messages.scrollTop = messages.scrollHeight;
+  }, 0);
 }
 
 render();
