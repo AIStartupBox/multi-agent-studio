@@ -1,6 +1,6 @@
 # Multi-Agent Orchestrator Studio
 
-## Purpose
+## Purposee
 
 Multi-Agent Orchestrator Studio is a static investor-demo frontend for an enterprise AI platform. It shows how organizations can build, govern, test, deploy, and expose no-code multi-agent workflows using a common orchestration layer.
 
